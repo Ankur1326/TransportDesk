@@ -467,7 +467,7 @@ export function LorryCopy({ values, copyName, company, lrFormat }: {
             </div>
             <strong>For {companyName}</strong>
             {/* <div className="lr-authorized-line" /> */}
-            <div className="lr-copy-sign absolute left-2 bottom-6 w-full text-start">Signature of Staff___________________</div>
+            <div className="lr-copy-sign absolute left-2 bottom-8 w-full text-start">Signature of Staff___________________</div>
 
             <div className="lr-copy-sign">Staff Identification No.__________________</div>
           </div>
