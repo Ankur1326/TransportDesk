@@ -14,6 +14,7 @@ const companySettingsSchema = new Schema<ICompanySettings>(
     ownerId: { type: String, required: true, unique: true, index: true },
     companyName: { type: String, default: "", trim: true, maxlength: 160 },
     thirdPartyBillingLabel: { type: String, default: "", trim: true, maxlength: 160 },
+    tbbAtLabel: { type: String, default: "", trim: true, maxlength: 80 },
     tagline: { type: String, default: "", trim: true, maxlength: 120 },
     mobile1: { type: String, default: "", trim: true, maxlength: 30 },
     mobile2: { type: String, default: "", trim: true, maxlength: 30 },
@@ -95,7 +96,7 @@ lorryHireTerms: { type: String, default: "", maxlength: 10000 },
   { timestamps: true }
 );
 
-dropStaleModel("CompanySettings", "thirdPartyBillingLabel");
+dropStaleModel("CompanySettings", "tbbAtLabel");
 
 const CompanySettingsModel: Model<ICompanySettings> =
   (mongoose.models.CompanySettings as Model<ICompanySettings>) ||

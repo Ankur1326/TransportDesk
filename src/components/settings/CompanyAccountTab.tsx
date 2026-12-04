@@ -25,6 +25,7 @@ import {
 type TextKey =
   | "companyName"
   | "thirdPartyBillingLabel"
+  | "tbbAtLabel"
   | "tagline"
   | "mobile1"
   | "mobile2"
@@ -256,6 +257,18 @@ export function CompanyAccountTab({ settings, onText, onVisibility, onImage }: C
               />
               <p className="mt-1 text-xs text-slate-500">
                 Leave blank to use your company name on the printed GST section.
+              </p>
+            </div>
+            <div className="sm:col-span-2">
+              <Input
+                label="TBB at label"
+                value={settings.tbbAtLabel}
+                maxLength={80}
+                placeholder="Optional billing location or name"
+                onChange={(e) => onText("tbbAtLabel", e.target.value)}
+              />
+              <p className="mt-1 text-xs text-slate-500">
+                Printed after “TBB AT” on the LR. Leave blank to show only “TBB AT”.
               </p>
             </div>
             <div className="sm:col-span-2">

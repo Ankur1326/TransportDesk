@@ -85,6 +85,7 @@ export function LorryCopy({ values, copyName, company, lrFormat }: {
   const segment = String(values.segment);
   const companyName = company.companyName.trim() || "Your Company";
   const thirdPartyBillingLabel = company.thirdPartyBillingLabel.trim() || companyName;
+  const tbbAtLabel = company?.tbbAtLabel?.trim();
   const companyAddress = [
     company.addressLine,
     company.city,
@@ -440,7 +441,7 @@ export function LorryCopy({ values, copyName, company, lrFormat }: {
             <SmallLabel>Basis of Booking</SmallLabel>
             <div className="lr-checkbox-row">
               <span>{values.payment.type === "To Pay" ? "☑" : "☐"} 1. To Pay</span>
-              <span>{values.payment.type === "TBB at" ? "☑" : "☐"} 2. TBB AT WGH</span>
+              <span>{values.payment.type === "TBB at" ? "☑" : "☐"} 2. TBB AT{tbbAtLabel ? ` ${tbbAtLabel}` : ""}</span>
             </div>
             <div className="lr-checkbox-row">
               <span>{values.payment.type === "Paid" ? "☑" : "☐"} 3. Paid</span>
