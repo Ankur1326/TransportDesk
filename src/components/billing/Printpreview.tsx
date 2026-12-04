@@ -84,6 +84,7 @@ export function LorryCopy({ values, copyName, company, lrFormat }: {
   const totals = computeBillingTotals(values.charges, values.tax);
   const segment = String(values.segment);
   const companyName = company.companyName.trim() || "Your Company";
+  const thirdPartyBillingLabel = company.thirdPartyBillingLabel.trim() || companyName;
   const companyAddress = [
     company.addressLine,
     company.city,
@@ -452,7 +453,7 @@ export function LorryCopy({ values, copyName, company, lrFormat }: {
             <div className="lr-checkbox-row">
               <span>{values.payment.billingParty === "Consignor" ? "☑" : "☐"} Consignor</span>
               <span>{values.payment.billingParty === "Consignee" ? "☑" : "☐"} Consignee</span>
-              <span>{values.payment.billingParty === "Third Party" ? "☑" : "☐"} UTS</span>
+              <span>{values.payment.billingParty === "Third Party" ? "☑" : "☐"} {thirdPartyBillingLabel}</span>
             </div>
           </div>
 

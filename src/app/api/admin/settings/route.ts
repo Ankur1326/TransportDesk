@@ -16,6 +16,7 @@ import CompanySettings, { removeLegacyCompanyIdIndex } from "@/models/CompanySet
 
 const TEXT_LIMITS: Partial<Record<keyof CompanySettingsValues, number>> = {
   companyName: 160,
+  thirdPartyBillingLabel: 160,
   tagline: 120,
   mobile1: 30,
   mobile2: 30,

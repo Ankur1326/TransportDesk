@@ -46,6 +46,7 @@ export type RegistrationIdKey = (typeof REGISTRATION_ID_FIELDS)[number]["key"];
 
 export interface CompanySettingsValues {
   companyName: string;
+  thirdPartyBillingLabel: string;
   tagline: string;
   /** Shown as "Phone" in the UI. */
   mobile1: string;
@@ -93,6 +94,7 @@ lorryHireTerms: string;
 
 export const DEFAULT_COMPANY_SETTINGS: CompanySettingsValues = {
   companyName: "",
+  thirdPartyBillingLabel: "",
   tagline: "",
   mobile1: "",
   mobile2: "",

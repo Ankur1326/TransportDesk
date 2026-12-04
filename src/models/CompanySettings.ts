@@ -13,6 +13,7 @@ const companySettingsSchema = new Schema<ICompanySettings>(
   {
     ownerId: { type: String, required: true, unique: true, index: true },
     companyName: { type: String, default: "", trim: true, maxlength: 160 },
+    thirdPartyBillingLabel: { type: String, default: "", trim: true, maxlength: 160 },
     tagline: { type: String, default: "", trim: true, maxlength: 120 },
     mobile1: { type: String, default: "", trim: true, maxlength: 30 },
     mobile2: { type: String, default: "", trim: true, maxlength: 30 },
@@ -94,7 +95,7 @@ lorryHireTerms: { type: String, default: "", maxlength: 10000 },
   { timestamps: true }
 );
 
-dropStaleModel("CompanySettings", "docExpiryWarnDays");
+dropStaleModel("CompanySettings", "thirdPartyBillingLabel");
 
 const CompanySettingsModel: Model<ICompanySettings> =
   (mongoose.models.CompanySettings as Model<ICompanySettings>) ||
