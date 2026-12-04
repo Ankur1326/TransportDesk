@@ -138,7 +138,7 @@ export function LorryCopy({ values, copyName, company, lrFormat }: {
             </div>
           </div>
           {companyInfo.identifiers.length > 0 && (
-            <div className="lr-registration flex w-full flex-wrap justify-end gap-x-5 px-6">
+            <div className="lr-registration flex w-fit max-w-full flex-wrap gap-x-5">
               {companyInfo.identifiers.map((item) => (
                 <div key={item.key} className="flex flex-col">
                   <span>{item.label}</span>
