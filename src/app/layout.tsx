@@ -5,6 +5,7 @@ import { Toaster } from "react-hot-toast";
 import { Providers } from "@/app/(app)/providers";
 import { cn } from "@/lib/utils";
 import { brand } from "@/lib/brand";
+import { getSiteUrl } from "@/lib/site-url";
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
@@ -15,6 +16,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: getSiteUrl(),
   title: {
     default: `${brand.name} | Transport management software`,
     template: `%s | ${brand.name}`,
