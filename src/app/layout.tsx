@@ -22,11 +22,6 @@ export const metadata: Metadata = {
     template: `%s | ${brand.name}`,
   },
   description: brand.description,
-  icons: {
-    icon: "/favicon.ico",
-    shortcut: "/favicon.ico",
-    apple: "/transportdesk-logo.png",
-  },
 };
 
 export default function RootLayout({
