@@ -22,6 +22,12 @@ export const metadata: Metadata = {
     template: `%s | ${brand.name}`,
   },
   description: brand.description,
+  applicationName: brand.name,
+  appleWebApp: {
+    capable: true,
+    title: brand.name,
+    statusBarStyle: "default",
+  },
 };
 
 export default function RootLayout({
