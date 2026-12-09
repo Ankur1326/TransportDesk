@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Geist } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
@@ -28,6 +28,10 @@ export const metadata: Metadata = {
     title: brand.name,
     statusBarStyle: "default",
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#F5F4F0",
 };
 
 export default function RootLayout({
