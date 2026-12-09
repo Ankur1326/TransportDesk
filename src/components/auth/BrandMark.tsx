@@ -1,5 +1,5 @@
+import Image from "next/image";
 import Link from "next/link";
-import { Truck } from "@/components/icons";
 import { brand } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
@@ -10,18 +10,22 @@ interface BrandMarkProps {
   showName?: boolean;
 }
 
-/** Logo mark + product name. Replaces the previous company-specific image logo. */
+/** TransportDesk product logo. Replaces the previous generic truck mark. */
 export function BrandMark({ className, tone = "dark", showName = true }: BrandMarkProps) {
   return (
     <Link href="/" className={cn("focus-ring inline-flex items-center gap-2.5 rounded-lg", className)} aria-label={`${brand.name} home`}>
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-700 text-white shadow-sm">
-        <Truck className="h-5 w-5" aria-hidden="true" />
-      </span>
-      {showName && (
-        <span className={cn("text-lg font-semibold tracking-tight", tone === "dark" ? "text-neutral-900" : "text-white")}>
-          {brand.name}
-        </span>
-      )}
+      <Image
+        src="/transportdesk-logo.png"
+        alt={brand.name}
+        width={180}
+        height={48}
+        priority
+        className={cn(
+          "h-10 w-auto max-w-[180px] object-contain",
+          tone === "light" && "rounded-md bg-white px-1"
+        )}
+      />
+      {showName && <span className="sr-only">{brand.name}</span>}
     </Link>
   );
 }
