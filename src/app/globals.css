@@ -7,36 +7,30 @@
    ========================================================= */
 
 @theme {
-  /* ---------------------------------------------------------
-     Brand — Transport Orange
-     --------------------------------------------------------- */
+  /* TransportDesk warm brand */
+  --color-brand-50: #fdf5ef;
+  --color-brand-100: #fbece0;
+  --color-brand-200: #f5d5bc;
+  --color-brand-300: #ecb58e;
+  --color-brand-400: #e69a5b;
+  --color-brand-500: #d97732;
+  --color-brand-600: #d97732;
+  --color-brand-700: #b95f25;
+  --color-brand-800: #914817;
+  --color-brand-900: #70370f;
+  --color-brand-950: #4d250a;
 
-  --color-brand-50: #fff7ef;
-  --color-brand-100: #feead9;
-  --color-brand-200: #fbd1ad;
-  --color-brand-300: #f7b577;
-  --color-brand-400: #f39a49;
-  --color-brand-500: #ef831e;
-  --color-brand-600: #db7007;
-  --color-brand-700: #a84f00;
-  --color-brand-800: #873f00;
-  --color-brand-900: #623000;
-  --color-brand-950: #2d1500;
-
-  /* ---------------------------------------------------------
-     Accent — Warm Amber
-     --------------------------------------------------------- */
-
-  --color-accent-50: #fff7ef;
-  --color-accent-100: #ffedc7;
-  --color-accent-200: #ffd98a;
-  --color-accent-300: #ffc04d;
-  --color-accent-400: #ffab24;
-  --color-accent-500: #ef831e;
-  --color-accent-600: #db7007;
-  --color-accent-700: #a84f00;
-  --color-accent-800: #873f00;
-  --color-accent-900: #623000;
+  /* Warm accent */
+  --color-accent-50: #fdf5ef;
+  --color-accent-100: #fbece0;
+  --color-accent-200: #f5d5bc;
+  --color-accent-300: #ecb58e;
+  --color-accent-400: #e69a5b;
+  --color-accent-500: #e69a5b;
+  --color-accent-600: #d97732;
+  --color-accent-700: #b95f25;
+  --color-accent-800: #914817;
+  --color-accent-900: #70370f;
 
   /* ---------------------------------------------------------
      Neutral
@@ -93,41 +87,41 @@
      Success
      --------------------------------------------------------- */
 
-  --color-success-50: #eefaf1;
-  --color-success-100: #d3f2dc;
-  --color-success-500: #1f9d4c;
-  --color-success-600: #18803e;
-  --color-success-700: #146533;
+  --color-success-50: #edf7f1;
+  --color-success-100: #d7ebdf;
+  --color-success-500: #39845b;
+  --color-success-600: #39845b;
+  --color-success-700: #2d6948;
 
   /* ---------------------------------------------------------
      Warning
      --------------------------------------------------------- */
 
-  --color-warning-50: #fff7e8;
-  --color-warning-100: #ffe9bd;
-  --color-warning-500: #d97f0a;
-  --color-warning-600: #b3660a;
-  --color-warning-700: #8c500c;
+  --color-warning-50: #fdf7e9;
+  --color-warning-100: #faecc7;
+  --color-warning-500: #d69a35;
+  --color-warning-600: #bc8128;
+  --color-warning-700: #94641f;
 
   /* ---------------------------------------------------------
      Error
      --------------------------------------------------------- */
 
-  --color-error-50: #fdeeee;
-  --color-error-100: #fad4d3;
-  --color-error-500: #d64545;
-  --color-error-600: #b8332f;
-  --color-error-700: #932724;
+  --color-error-50: #fdf0ef;
+  --color-error-100: #f7dcd9;
+  --color-error-500: #c6534d;
+  --color-error-600: #ad4540;
+  --color-error-700: #8d3733;
 
   /* ---------------------------------------------------------
      Info
      --------------------------------------------------------- */
 
-  --color-info-50: #eef4fb;
-  --color-info-100: #d3e4f5;
-  --color-info-500: #2f6fb0;
-  --color-info-600: #255a91;
-  --color-info-700: #1e4873;
+  --color-info-50: #eef4f7;
+  --color-info-100: #dae7ed;
+  --color-info-500: #62849a;
+  --color-info-600: #507287;
+  --color-info-700: #405c6d;
 
   /* ---------------------------------------------------------
      Font Family
@@ -264,11 +258,11 @@
   --payable-soft: #f5e9e2;
   --paid: #39744c;
   --paid-soft: #e7f0e8;
-  --ledger-edge: #8a4f24;
-  --ledger-accent-soft: #f1e8df;
-  --ledger-surface: #f4f3f2;
+  --ledger-edge: #D97732;
+  --ledger-accent-soft: #FBEDE2;
+  --ledger-surface: #F5F4F0;
   --ledger-card: #ffffff;
-  --ledger-line: #e3ded7;
+  --ledger-line: #E6E3DC;
   --avatar-1-bg: #eee3d7; --avatar-1-fg: #704b2c;
   --avatar-2-bg: #f0e2df; --avatar-2-fg: #814840;
   --avatar-3-bg: #e3ebe2; --avatar-3-fg: #426047;
@@ -391,42 +385,49 @@
 }
 
 :root {
+  --primary: #D97732;
+  --primary-hover: #B95F25;
+  --accent: #E69A5B;
 
-  --background: #f4f3f2;
+  --background: #F5F4F0;
+  --surface: #FFFFFF;
+  --sidebar: #FFFFFF;
 
-  --foreground: #292621;
+  --text-primary: #292D32;
+  --text-secondary: #687078;
+  --text-muted: #92989D;
 
-  --card: #ffffff;
+  --border: #E6E3DC;
+  --active-bg: #FBEDE2;
 
-  --card-foreground: #292621;
+  --success: #39845B;
+  --warning: #D69A35;
+  --danger: #C6534D;
+  --info: #62849A;
+
+  --card-background: #FFFFFF;
+  --button-primary: #D97732;
+  --button-hover: #B95F25;
+
+  --foreground: #292D32;
+  --card: #FFFFFF;
+  --card-foreground: #292D32;
 
   --popover: #ffffff;
 
-  --popover-foreground: #292621;
-
-  --primary: #8a4f24;
+  --popover-foreground: #292D32;
 
   --primary-foreground: #ffffff;
-
-  --secondary: #ece7e0;
-
-  --secondary-foreground: #553a24;
+  --secondary-foreground: #FFFFFF;
 
   --muted: #f0eeeb;
 
-  --muted-foreground: #716b64;
+  --muted-foreground: #687078;
+  --accent-foreground: #FFFFFF;
 
-  --accent: #ece7e0;
-
-  --accent-foreground: #553a24;
-
-  --destructive: #b83b34;
-
-  --border: #e3ded7;
-
-  --input: #e3ded7;
-
-  --ring: #a65320;
+  --destructive: #C6534D;
+  --input: #E6E3DC;
+  --ring: #D97732;
 
   --chart-1: oklch(0.87 0 0);
 
@@ -444,17 +445,17 @@
 
   --sidebar-foreground: #49443d;
 
-  --sidebar-primary: #8a4f24;
+  --sidebar-primary: #D97732;
 
   --sidebar-primary-foreground: #ffffff;
 
-  --sidebar-accent: #ece7e0;
+  --sidebar-accent: #FBEDE2;
 
   --sidebar-accent-foreground: #553a24;
 
-  --sidebar-border: #e3ded7;
+  --sidebar-border: #E6E3DC;
 
-  --sidebar-ring: #a65320;
+  --sidebar-ring: #D97732;
 }
 
 .dark {
@@ -664,9 +665,20 @@ html[data-app-theme] [class~="text-white"].app-theme-text {
    ========================================================= */
 
 :root {
-  --app-button-background: var(--color-brand-700);
+  --app-page-background: #F5F4F0;
+  --app-card-background: #FFFFFF;
+  --app-text: #292D32;
+  --app-muted-text: #687078;
+  --app-border: #E6E3DC;
+  --app-sidebar-background: #FFFFFF;
+  --app-sidebar-text: #49443D;
+  --app-sidebar-active-background: #FBEDE2;
+  --app-sidebar-active-text: #553A24;
+  --app-sidebar-active-mark: #D97732;
+  --app-primary-foreground: #FFFFFF;
+  --app-button-background: #D97732;
   --app-button-text: #ffffff;
-  --app-button-hover: var(--color-brand-800);
+  --app-button-hover: #B95F25;
   --app-accent-foreground: #ffffff;
 }
 

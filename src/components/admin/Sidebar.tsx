@@ -8,7 +8,6 @@ import { NAVIGATION_CONFIG, NavigationConfig } from '@/lib/navigationConfig';
 import { cn } from '@/lib/utils';
 import { useCompanySettings } from '@/hooks/useCompanySettings';
 import ProfileMenu from '@/components/ProfileMenu';
-import ThemeSelector from '@/components/ThemeSelector';
 
 type UserRole = 'transporter';
 
@@ -277,7 +276,6 @@ export default function Sidebar({
 
             <div className="flex shrink-0 items-center gap-2 border-t border-neutral-200 px-3 py-2.5 dark:border-brand-800">
                 <ProfileMenu variant="sidebar" onNavigate={onNavigate} />
-                <ThemeSelector />
             </div>
 
             {/* Footer tagline */}

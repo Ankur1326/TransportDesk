@@ -1,17 +1,9 @@
 "use client";
 
 import { useEffect, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
-import { Building2, Check, CreditCard, FileText, Hash, ImagePlus, Loader2, Palette, Save, Trash2 } from "@/components/icons";
+import { Building2, Check, CreditCard, FileText, Hash, ImagePlus, Loader2, Save, Trash2 } from "@/components/icons";
 import { Button } from "@/components/Button";
 import { Input } from "@/components/ui/Input";
-import { useAppearanceTheme } from "@/components/AppearanceProvider";
-import {
-  APPEARANCE_PRESETS,
-  DEFAULT_APPEARANCE_THEME,
-  validateAppearanceTheme,
-  type AppearanceColorKey,
-  type AppearanceTheme,
-} from "@/lib/appearance-theme";
 import {
   DEFAULT_COMPANY_SETTINGS,
   normalizeCompanySettings,
@@ -29,37 +21,11 @@ const TABS = [
   { id: "payments", label: "Payment Integration", icon: CreditCard },
   { id: "documents", label: "Document Settings", icon: FileText },
   { id: "numbering", label: "Consignment Settings", icon: Hash },
-  { id: "appearance", label: "Appearance & Colors", icon: Palette },
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
 type TextSettingKey = Exclude<keyof CompanySettingsValues, "consignmentStartNumber" | "lorryHireStartNumber" | "docExpiryWarnDays" | "accountType" | "lrFormat" | "lrFormatBackgrounds" | "chargeDefinitions" | "fieldVisibility" | "requirePodBeforeBilling">;
 type ImageSettingKey = "companyLogo" | "signature" | "upiQrCode";
-type AppearanceTabId = TabId | "appearance";
-
-const APPEARANCE_COLOR_GROUPS: { title: string; keys: AppearanceColorKey[] }[] = [
-  { title: "Brand & buttons", keys: ["primary", "accent", "buttonBackground", "buttonText", "buttonHover"] },
-  { title: "Page & cards", keys: ["pageBackground", "cardBackground"] },
-  { title: "Text & borders", keys: ["text", "mutedText", "border"] },
-  { title: "Sidebar", keys: ["sidebarBackground", "sidebarText", "sidebarActiveBackground", "sidebarActiveText"] },
-];
-
-const APPEARANCE_COLOR_LABELS: Record<AppearanceColorKey, string> = {
-  primary: "Primary brand",
-  accent: "Accent",
-  pageBackground: "Page background",
-  cardBackground: "Card background",
-  text: "Main text",
-  mutedText: "Muted text",
-  border: "Borders",
-  sidebarBackground: "Sidebar background",
-  sidebarText: "Sidebar text",
-  sidebarActiveBackground: "Active item background",
-  sidebarActiveText: "Active item text",
-  buttonBackground: "Button background",
-  buttonText: "Button text",
-  buttonHover: "Button hover",
-};
 
 
 function Field({
@@ -155,17 +121,8 @@ function ImageSetting({
 }
 
 export default function SettingsPage() {
-  const {
-    theme: currentAppearance,
-    setTheme: previewAppearance,
-    saveTheme: persistAppearance,
-    isLoading: isAppearanceLoading,
-  } = useAppearanceTheme();
   const [settings, setSettings] = useState<CompanySettingsValues>(DEFAULT_COMPANY_SETTINGS);
-  const [activeTab, setActiveTab] = useState<AppearanceTabId>("company");
-  const [appearanceDraftState, setAppearanceDraftState] = useState<AppearanceTheme>(currentAppearance);
-  const [hasAppearanceEdits, setHasAppearanceEdits] = useState(false);
-  const appearanceDraft = hasAppearanceEdits ? appearanceDraftState : currentAppearance;
+  const [activeTab, setActiveTab] = useState<TabId>("company");
   const [isLoading, setLoading] = useState(true);
   const [isSaving, setSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -283,38 +240,8 @@ export default function SettingsPage() {
     }
   }
 
-  function updateAppearance(nextTheme: AppearanceTheme) {
-    setAppearanceDraftState(nextTheme);
-    setHasAppearanceEdits(true);
-    previewAppearance(nextTheme);
-    setErrorMessage("");
-    setSavedMessage("");
-  }
-
-  async function saveAppearance(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!validateAppearanceTheme(appearanceDraft)) {
-      setErrorMessage("Choose colors with readable text contrast (at least 4.5:1).");
-      setSavedMessage("");
-      return;
-    }
-    setSaving(true);
-    setErrorMessage("");
-    setSavedMessage("");
-    try {
-      await persistAppearance(appearanceDraft);
-      setHasAppearanceEdits(false);
-      setSavedMessage("Appearance saved successfully.");
-    } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "Unable to save appearance settings");
-    } finally {
-      setSaving(false);
-    }
-  }
-
   const currentTab = TABS.find((tab) => tab.id === activeTab);
-  const activeTitle = currentTab?.label ?? "Appearance & Colors";
-  const appearanceIsValid = validateAppearanceTheme(appearanceDraft) !== null;
+  const activeTitle = currentTab?.label ?? "Settings";
 
   return (
     <div className="w-full space-y-3 pb-5">
@@ -345,8 +272,7 @@ export default function SettingsPage() {
 
       <form
         onSubmit={(event) => {
-          if (activeTab === "appearance") void saveAppearance(event);
-          else void saveSettings(event);
+          void saveSettings(event);
         }}
         className="space-y-3"
       >
@@ -372,7 +298,7 @@ export default function SettingsPage() {
             )}
           </div>
 
-          {(activeTab === "appearance" ? isAppearanceLoading : isLoading) ? (
+          {isLoading ? (
             <div className="flex min-h-32 items-center justify-center text-sm text-slate-500">
               <Loader2 className="mr-2 h-5 w-5 animate-spin" aria-hidden="true" />
               Loading settings…
@@ -654,132 +580,6 @@ export default function SettingsPage() {
                 </div>
               )}
 
-              {activeTab === "appearance" && (
-                <div className="space-y-5">
-                  <section className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <h4 className="font-semibold text-slate-900">Choose a theme</h4>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => updateAppearance(DEFAULT_APPEARANCE_THEME)}
-                      >
-                        Restore default
-                      </Button>
-                    </div>
-                    <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-5">
-                      {APPEARANCE_PRESETS.map((preset) => {
-                        const selected = appearanceDraft.preset === preset.id;
-                        return (
-                          <button
-                            key={preset.id}
-                            type="button"
-                            aria-pressed={selected}
-                            onClick={() => updateAppearance({ preset: preset.id, colors: { ...preset.colors } })}
-                            className={`rounded-lg border p-3 text-left transition ${
-                              selected ? "border-brand-600 ring-2 ring-brand-100" : "border-slate-200 hover:border-slate-300"
-                            }`}
-                          >
-                            <span className="mb-2 flex gap-1.5" aria-hidden="true">
-                              {[preset.colors.primary, preset.colors.accent, preset.colors.pageBackground, preset.colors.text].map((color, index) => (
-                                <span key={`${preset.id}-${index}`} className="h-5 flex-1 rounded" style={{ backgroundColor: color }} />
-                              ))}
-                            </span>
-                            <span className="block text-sm font-semibold text-slate-900">{preset.name}</span>
-                            <span className="mt-0.5 block text-xs text-slate-500">{preset.description}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </section>
-
-                  <section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_18rem]">
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      {APPEARANCE_COLOR_GROUPS.map((group) => (
-                        <div key={group.title} className="rounded-lg border border-slate-200 p-3">
-                          <h4 className="mb-2 text-sm font-semibold text-slate-900">{group.title}</h4>
-                          <div className="grid gap-2">
-                            {group.keys.map((key) => (
-                              <label key={key} className="flex items-center justify-between gap-3 text-sm text-slate-700">
-                                <span>{APPEARANCE_COLOR_LABELS[key]}</span>
-                                <span className="flex items-center gap-2">
-                                  <span className="font-mono text-[11px] uppercase text-slate-500">{appearanceDraft.colors[key]}</span>
-                                  <input
-                                    aria-label={APPEARANCE_COLOR_LABELS[key]}
-                                    type="color"
-                                    value={appearanceDraft.colors[key]}
-                                    onChange={(event) => updateAppearance({
-                                      ...appearanceDraft,
-                                      colors: { ...appearanceDraft.colors, [key]: event.target.value.toUpperCase() },
-                                    })}
-                                    className="h-8 w-10 cursor-pointer rounded border border-slate-300 bg-white p-0.5"
-                                  />
-                                </span>
-                              </label>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-
-                    <aside
-                      aria-label="Theme preview"
-                      className="h-fit space-y-3 rounded-xl border p-4"
-                      style={{
-                        backgroundColor: appearanceDraft.colors.pageBackground,
-                        borderColor: appearanceDraft.colors.border,
-                        color: appearanceDraft.colors.text,
-                      }}
-                    >
-                      <div
-                        className="rounded-lg border p-3"
-                        style={{
-                          backgroundColor: appearanceDraft.colors.cardBackground,
-                          borderColor: appearanceDraft.colors.border,
-                        }}
-                      >
-                        <p className="text-xs font-medium" style={{ color: appearanceDraft.colors.mutedText }}>Appearance preview</p>
-                        <p className="mt-1 font-semibold">Freight operations</p>
-                        <div className="mt-3 flex flex-wrap gap-2">
-                          <span
-                            className="rounded-md px-3 py-2 text-xs font-semibold shadow-sm"
-                            style={{ backgroundColor: appearanceDraft.colors.buttonBackground, color: appearanceDraft.colors.buttonText }}
-                          >
-                            Primary action
-                          </span>
-                          <span
-                            className="rounded-md px-3 py-2 text-xs font-semibold"
-                            style={{ backgroundColor: appearanceDraft.colors.sidebarActiveBackground, color: appearanceDraft.colors.sidebarActiveText }}
-                          >
-                            Active item
-                          </span>
-                        </div>
-                      </div>
-                      <div
-                        className="rounded-lg p-3 text-sm"
-                        style={{ backgroundColor: appearanceDraft.colors.sidebarBackground, color: appearanceDraft.colors.sidebarText }}
-                      >
-                        Sidebar label
-                        <span
-                          className="mt-2 block rounded-md px-2 py-1.5 text-xs font-semibold"
-                          style={{ backgroundColor: appearanceDraft.colors.sidebarActiveBackground, color: appearanceDraft.colors.sidebarActiveText }}
-                        >
-                          Selected page
-                        </span>
-                      </div>
-                      {!appearanceIsValid && (
-                        <p className="text-xs font-medium text-red-700">
-                          Text and background colors must keep a contrast ratio of at least 4.5:1.
-                        </p>
-                      )}
-                    </aside>
-                  </section>
-                  <p className="text-xs text-slate-500">
-                    Appearance is saved to your user account and applies throughout the app. Dark mode keeps its dark surfaces and adapts the selected theme accents.
-                  </p>
-                </div>
-              )}
             </>
           )}
         </section>

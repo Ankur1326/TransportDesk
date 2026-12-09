@@ -5,7 +5,6 @@ import ProfileMenu from "@/components/ProfileMenu";
 import { useSelector } from "react-redux";
 import { RootState } from "@/redux/store";
 import { Loader2 } from "@/components/icons";
-import ThemeSelector from "@/components/ThemeSelector";
 import FullScreenButton from "@/components/FullScreenButton";
 
 function Navbar() {
@@ -24,7 +23,6 @@ function Navbar() {
 
             <FullScreenButton />
             <div className="hidden h-5 w-px bg-neutral-200 dark:bg-brand-800 sm:block" aria-hidden="true" />
-            <ThemeSelector />
             <div className="h-5 w-px bg-neutral-200 dark:bg-brand-800" aria-hidden="true" />
             <ProfileMenu />
         </nav>
