@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { Download, RefreshCw } from "lucide-react";
 import { ChevronLeft, ChevronRight, Truck } from "@/components/icons";
@@ -24,7 +23,6 @@ import { PodDialog, type PodDialogTarget } from "@/components/bookings/PodDialog
 import { ShareDialog } from "@/components/bookings/ShareDialog";
 import { LrCard, LrCardSkeleton, type LrCardActions } from "@/components/bookings/LrCard";
 import { Menu, MenuItem } from "@/components/bookings/Menu";
-import { PENDING_POD_TAB, StatusTabs, type StatusTab } from "@/components/bookings/StatusTabs";
 import {
   deleteConsignment, getApiErrorMessage, getConsignment, getConsignmentCounts, listConsignments,
   type ConsignmentCounts, type ConsignmentListItem, type ConsignmentListParams, type ConsignmentRecord,
@@ -46,13 +44,6 @@ const EXPORT_MAX_PAGES = 50;
 // Row click, Share and Copy link all point at the real PDF endpoint.
 const printUrl = (id: string) => lrPdfPath(id);
 
-/** List params a tab adds on top of the filters. "Pending POD" = Delivered + POD Pending, longest-waiting first. */
-function tabParams(tab: StatusTab): Partial<ConsignmentListParams> {
-  if (tab === "All") return {};
-  if (tab === PENDING_POD_TAB) return { status: "Delivered", podStatus: "Pending", sort: "delivered_oldest" };
-  return { status: tab };
-}
-
 /** Drop empty filter values so they aren't sent as `?search=`. */
 function toParams(f: Filters): ConsignmentListParams {
   const out: Record<string, string> = {};
@@ -61,11 +52,8 @@ function toParams(f: Filters): ConsignmentListParams {
 }
 
 export default function BookingsPage() {
-  const router = useRouter();
-
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
   const [applied, setApplied] = useState<Filters>(EMPTY_FILTERS);
-  const [statusTab, setStatusTab] = useState<StatusTab>("All");
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(PAGE_SIZES[0]);
 
@@ -121,7 +109,6 @@ export default function BookingsPage() {
       const [res, tabCounts] = await Promise.all([
         listConsignments({
           ...listParams,
-          ...tabParams(statusTab),
           page,
           limit,
         }),
@@ -140,16 +127,15 @@ export default function BookingsPage() {
         setHasLoaded(true);
       }
     }
-  }, [applied, listParams, statusTab, page, limit]);
+  }, [applied, listParams, page, limit]);
 
   useEffect(() => { void fetchList(); }, [fetchList]);
 
   // Selection belongs to the current view only.
-  useEffect(() => { setSelected(new Set()); }, [applied, statusTab, page, limit]);
+  useEffect(() => { setSelected(new Set()); }, [applied, page, limit]);
 
   const patchFilters = (patch: Partial<Filters>) => setFilters((f) => ({ ...f, ...patch }));
   const clearFilters = () => { setFilters({ ...EMPTY_FILTERS, sort: filters.sort }); };
-  const changeTab = (tab: StatusTab) => { setStatusTab(tab); setPage(1); };
 
   /* ------------------------------ share / open ------------------------------ */
 
@@ -337,7 +323,6 @@ export default function BookingsPage() {
       for (let p = 1; p <= EXPORT_MAX_PAGES; p++) {
         const res = await listConsignments({
           ...listParams,
-          ...tabParams(statusTab),
           page: p,
           limit: EXPORT_PAGE,
         });
@@ -378,7 +363,6 @@ export default function BookingsPage() {
     viewDetails: setViewTarget,
     printCopies,
     pdfAllCopies: (r) => openLrPdf(r, { copies: LR_STANDARD_COPIES, variant: "all" }),
-    duplicate: (r) => router.push(`/admin/consignment/new?copyFrom=${r._id}`),
     setStatus: (r, s) => void setStatus(r, s),
     cancel: setCancelTarget,
     remove: setDeleteTarget,
@@ -392,7 +376,7 @@ export default function BookingsPage() {
   }, [pagination]);
 
   const hasFilterValues = JSON.stringify({ ...applied, sort: "" }) !== JSON.stringify({ ...EMPTY_FILTERS, sort: "" });
-  const hasActiveFilters = hasFilterValues || statusTab !== "All";
+  const hasActiveFilters = hasFilterValues;
   const initialLoading = !hasLoaded && isFetching;
 
   return (
@@ -405,8 +389,7 @@ export default function BookingsPage() {
           {/* HEADER */}
           <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h1 className="text-h3 font-semibold text-neutral-900">Bookings</h1>
-              <p className="text-body-sm text-neutral-500">All consignments booked so far.</p>
+              <h1 className="text-h4 font-semibold text-neutral-900">Bookings / LR / Bilty</h1>
             </div>
             <div className="flex items-center gap-2">
               <Link
@@ -436,16 +419,9 @@ export default function BookingsPage() {
 
           <CompanySetupNotice className="mt-3" />
 
-          <div className="mt-3"><StatusTabs value={statusTab} counts={counts} onChange={changeTab} /></div>
-          {statusTab === PENDING_POD_TAB && (
-            <p className="mt-2 text-body-sm text-neutral-500">
-              Delivered LRs still waiting for their POD, longest-waiting first.
-            </p>
-          )}
-
           <div className="mt-3">
             <FilterBar filters={filters} onChange={patchFilters} onClear={clearFilters} dateError={dateError}
-              podLocked={statusTab === PENDING_POD_TAB} stageCounts={counts?.stages} />
+              stageCounts={counts?.stages} />
           </div>
 
           {/* CONTENT */}
@@ -459,8 +435,8 @@ export default function BookingsPage() {
             ) : items.length === 0 ? (
               <EmptyState
                 icon={<Truck className="h-6 w-6" aria-hidden="true" />}
-                title={statusTab === PENDING_POD_TAB && !hasFilterValues ? "No POD pending" : "No consignments found"}
-                description={statusTab === PENDING_POD_TAB && !hasFilterValues ? "Every delivered LR has its POD." : hasActiveFilters ? "Try adjusting your search or filters." : "Create your first consignment to see it here."}
+                title="No consignments found"
+                description={hasActiveFilters ? "Try adjusting your search or filters." : "Create your first consignment to see it here."}
               />
             ) : (
               <>

@@ -54,8 +54,6 @@ const OPTIONS: Option[] = [
     icon: <MessageCircle />,
     run: (r) => window.open(`https://wa.me/?text=${encodeURIComponent(summaryText(r, absolutePdfUrl(r)))}`, "_blank", "noopener"),
   },
-  { key: "link", label: "Copy PDF link", icon: <Link2 />, run: (r) => void copyText(absolutePdfUrl(r), "Link copied.") },
-  { key: "details", label: "Copy details", icon: <ClipboardCopy />, run: (r) => void copyText(summaryText(r), "Details copied.") },
 ];
 
 /** Share → pick how: download the PDF, WhatsApp, or copy the link / details. */

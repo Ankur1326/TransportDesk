@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowRight, CalendarDays, Calculator, ClipboardCheck, Copy, Eye as EyeIcon, FileCheck2, FileText, Link2,
-  MapPin, MessageCircle, MoreHorizontal, PackageCheck, RefreshCcw, Send, Share2, Truck as TruckIcon, Undo2, Upload, UserRound, UserRoundCheck, XCircle,
+  MessageCircle, MoreHorizontal, PackageCheck, RefreshCcw, Send, Share2, Undo2, Upload, UserRound, UserRoundCheck, XCircle,
 } from "lucide-react";
 import { Eye, Pencil, Printer, Trash2, Truck } from "@/components/icons";
 import { Badge } from "@/components/ui/Badge";
@@ -37,7 +37,6 @@ export interface LrCardActions {
   printCopies: (r: ConsignmentListItem) => void;
   /** Open the PDF with every copy in the browser's PDF viewer. */
   pdfAllCopies: (r: ConsignmentListItem) => void;
-  duplicate: (r: ConsignmentListItem) => void;
   setStatus: (r: ConsignmentListItem, s: LrStatus) => void;
   cancel: (r: ConsignmentListItem) => void;
   remove: (r: ConsignmentListItem) => void;
@@ -64,7 +63,7 @@ const TRACK_CSS = `
 @media (prefers-reduced-motion: reduce) { .lr-anim, .lr-anim * { animation: none !important; } }
 `;
 
-const TRUCK_W = 22;
+const TRUCK_W = 44;
 const PROGRESS: Record<Exclude<LrStatus, "Cancelled">, number> = { Booked: 0, "On Route": 50, Delivered: 100 };
 
 /**
@@ -85,35 +84,35 @@ function TruckTracker({ status }: { status: Exclude<LrStatus, "Cancelled"> }) {
 
       <div className="flex items-center gap-2">
         {/* origin */}
-        <span className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700">
-          <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+        <span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-amber-200 bg-amber-50 text-amber-700 shadow-sm">
+          <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" aria-hidden="true">
+            <path d="M19 10c0 5.1-7 11-7 11S5 15.1 5 10a7 7 0 1 1 14 0Z" fill="currentColor" />
+            <circle cx="12" cy="10" r="2.5" fill="white" />
+          </svg>
           {status === "Booked" && (
-            <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-amber-500" style={{ animation: "lr-beacon 1.4s ease-in-out infinite" }} />
+            <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full border border-white bg-amber-500" style={{ animation: "lr-beacon 1.4s ease-in-out infinite" }} />
           )}
         </span>
 
         {/* road */}
-        <div className="relative h-6 flex-1">
-          <div className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 overflow-hidden rounded-full bg-neutral-200">
+        <div className="relative h-9 flex-1">
+          <div className="absolute inset-x-0 top-[23px] h-[9px] -translate-y-1/2 overflow-hidden rounded-full border-y-2 border-neutral-400 bg-neutral-300 shadow-inner">
             <div
-              className={`h-full rounded-full transition-[width] duration-700 ${delivered ? "bg-green-500" : "bg-blue-500"}`}
+              className={`h-full transition-[width] duration-700 ${delivered ? "bg-green-500" : driving ? "bg-blue-500" : "bg-amber-500"}`}
               style={{ width: `${pct}%` }}
             />
-            {driving && (
-              <div
-                className="absolute inset-0"
-                style={{
-                  backgroundImage: "repeating-linear-gradient(90deg, rgba(255,255,255,.85) 0 8px, transparent 8px 24px)",
-                  backgroundSize: "24px 100%",
-                  animation: "lr-road .55s linear infinite",
-                  clipPath: `inset(0 ${100 - pct}% 0 0)`,
-                }}
-              />
-            )}
+            <div
+              className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2"
+              style={{
+                backgroundImage: "repeating-linear-gradient(90deg, rgba(255,255,255,.95) 0 7px, transparent 7px 15px)",
+                backgroundSize: "15px 100%",
+                animation: driving ? "lr-road .55s linear infinite" : undefined,
+              }}
+            />
           </div>
 
           <span
-            className="absolute top-1/2 -translate-y-1/2"
+            className="absolute top-0"
             style={{
               left,
               width: TRUCK_W,
@@ -121,21 +120,38 @@ function TruckTracker({ status }: { status: Exclude<LrStatus, "Cancelled"> }) {
               animation: "lr-drive-in 1.2s cubic-bezier(.22,1,.36,1) both",
             }}
           >
-            <TruckIcon
-              className={`block h-[22px] w-[22px] ${delivered ? "text-green-600" : driving ? "text-blue-600" : "text-amber-600"}`}
+            <svg
+              viewBox="0 0 64 40"
+              className="block h-9 w-11 drop-shadow-sm"
               style={driving ? { animation: "lr-bob .35s ease-in-out infinite alternate" } : undefined}
               aria-hidden="true"
-            />
+            >
+              <path d="M5 7.5A3.5 3.5 0 0 1 8.5 4h31A3.5 3.5 0 0 1 43 7.5V27H5z" fill="#fff" stroke="#475569" strokeWidth="1.5" />
+              <path d="M10 8h28M10 12h28" stroke="#cbd5e1" strokeWidth="1" />
+              <path d="M12 5v21M19 5v21M26 5v21M33 5v21" stroke="#94a3b8" strokeWidth="1" />
+              <path d="M43 14h8.5c1.7 0 3.2.9 4.1 2.3l4 6.4c.5.8.8 1.8.8 2.8V29H43z"
+                fill={delivered ? "#16a34a" : driving ? "#2563eb" : "#d97706"} stroke="#334155" strokeWidth="1.5" />
+              <path d="M46 16.5h5.2c.7 0 1.4.4 1.8 1l2.8 4.4H46z" fill="#dbeafe" stroke="#64748b" strokeWidth=".8" />
+              <path d="M4 27h57v4H4z" fill="#334155" />
+              <rect x="57" y="25" width="3" height="2.5" rx="1" fill="#fde68a" />
+              {[16, 29, 49].map((cx) => (
+                <g key={cx}>
+                  <circle cx={cx} cy="31" r="5.5" fill="#1e293b" />
+                  <circle cx={cx} cy="31" r="2.4" fill="#cbd5e1" />
+                  <circle cx={cx} cy="31" r=".8" fill="#64748b" />
+                </g>
+              ))}
+            </svg>
           </span>
         </div>
 
         {/* destination */}
-        <span className={`relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${delivered ? "bg-green-600 text-white" : "bg-neutral-100 text-neutral-400"}`}
+        <span className={`relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full border shadow-sm ${delivered ? "border-green-600 bg-green-600 text-white" : "border-neutral-200 bg-neutral-100 text-neutral-400"}`}
           style={delivered ? { animation: "lr-pop .5s .9s cubic-bezier(.34,1.56,.64,1) both" } : undefined}>
           {delivered && (
             <span className="absolute inset-0 rounded-full bg-green-500" style={{ animation: "lr-ripple 1.4s 1s ease-out 2 both" }} aria-hidden="true" />
           )}
-          <PackageCheck className="relative h-3.5 w-3.5" aria-hidden="true" />
+          <PackageCheck className="relative h-4 w-4" aria-hidden="true" />
         </span>
       </div>
 
@@ -411,9 +427,6 @@ export function LrCard({
           <MenuItem icon={<Printer />} onClick={() => actions.pdfAllCopies(item)}>View PDF · all copies</MenuItem>
           <MenuItem icon={<Printer />} onClick={() => actions.printCopies(item)}>Print copies…</MenuItem>
           <MenuItem icon={<MessageCircle />} onClick={() => actions.shareWhatsApp(item)}>WhatsApp (details + PDF link)</MenuItem>
-          <MenuItem icon={<Link2 />} onClick={() => actions.copyLink(item)}>Copy PDF link</MenuItem>
-          <MenuItem icon={<Copy />} onClick={() => actions.copyDetails(item)}>Copy details</MenuItem>
-          <MenuItem icon={<Copy />} onClick={() => actions.duplicate(item)}>Duplicate LR</MenuItem>
           {(status === "Booked" || status === "On Route" || status === "Delivered") && <MenuDivider />}
           {status === "Booked" && (
             <MenuItem icon={<Truck />} onClick={() => actions.setStatus(item, "On Route")}>Mark On Route</MenuItem>

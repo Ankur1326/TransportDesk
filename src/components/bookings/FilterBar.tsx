@@ -55,7 +55,9 @@ const SORT_OPTIONS: { value: ConsignmentSort; label: string }[] = [
   { value: "booking_oldest", label: "Booking date ↑" },
 ];
 
-const ADVANCED: (keyof Filters)[] = ["fromCity", "toCity", "consignor", "consignee", "vehicle"];
+const MORE_FILTERS: (keyof Filters)[] = [
+  "from", "to", "stage", "fromCity", "toCity", "consignor", "consignee", "vehicle",
+];
 
 /** Number of filters in effect (sort doesn't count). */
 export function activeFilterCount(f: Filters): number {
@@ -63,21 +65,19 @@ export function activeFilterCount(f: Filters): number {
 }
 
 export function FilterBar({
-  filters, onChange, onClear, dateError, podLocked, stageCounts,
+  filters, onChange, onClear, dateError, stageCounts,
 }: {
   filters: Filters; onChange: (patch: Partial<Filters>) => void; onClear: () => void; dateError?: string;
-  /** The Pending POD tab fixes the POD status, so the filter is disabled. */
-  podLocked?: boolean;
   /** Per-stage totals for the option labels (optional). */
   stageCounts?: StageCounts | null;
 }) {
-  const advancedActive = ADVANCED.some((k) => filters[k] !== "");
-  const [showMore, setShowMore] = useState(advancedActive);
+  const moreFiltersActive = MORE_FILTERS.some((k) => filters[k] !== "") || filters.sort !== "newest";
+  const [showMore, setShowMore] = useState(moreFiltersActive);
   const count = activeFilterCount(filters);
 
   return (
     <div className="space-y-3">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="lg:col-span-2">
           <Input
             placeholder="Search LR no, vehicle, party, e-way bill…"
@@ -97,59 +97,49 @@ export function FilterBar({
           aria-label="POD status"
           options={POD_OPTIONS}
           value={filters.podStatus}
-          disabled={podLocked}
-          title={podLocked ? "The Pending POD tab already shows only Pending POD" : undefined}
           onChange={(e) => onChange({ podStatus: e.target.value })}
         />
-        <Input type="date" aria-label="From date" title="Booked from" value={filters.from}
-          max={filters.to || undefined} onChange={(e) => onChange({ from: e.target.value })} />
-        <Input type="date" aria-label="To date" title="Booked up to" value={filters.to}
-          min={filters.from || undefined} onChange={(e) => onChange({ to: e.target.value })} />
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setShowMore((s) => !s)}
+          aria-expanded={showMore}
+          className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-body-sm font-medium text-neutral-600 hover:bg-neutral-50"
+        >
+          <SlidersHorizontal className="h-4 w-4" aria-hidden="true" /> More filters
+        </button>
+        {count > 0 && (
           <button
             type="button"
-            onClick={() => setShowMore((s) => !s)}
-            aria-expanded={showMore}
-            className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-body-sm font-medium text-neutral-600 hover:bg-neutral-50"
+            onClick={onClear}
+            className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-body-sm font-medium text-error-600 hover:bg-error-50"
           >
-            <SlidersHorizontal className="h-4 w-4" aria-hidden="true" /> More filters
+            <X className="h-4 w-4" aria-hidden="true" /> Clear {count} filter{count > 1 ? "s" : ""}
           </button>
-          {count > 0 && (
-            <button
-              type="button"
-              onClick={onClear}
-              className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-body-sm font-medium text-error-600 hover:bg-error-50"
-            >
-              <X className="h-4 w-4" aria-hidden="true" /> Clear {count} filter{count > 1 ? "s" : ""}
-            </button>
-          )}
-          {dateError && <span role="alert" className="text-body-sm text-error-600">{dateError}</span>}
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-        <div className="w-48">
+        )}
+        {dateError && <span role="alert" className="text-body-sm text-error-600">{dateError}</span>}
+      </div>
+
+      {showMore && (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Input type="date" aria-label="From date" title="Booked from" value={filters.from}
+            max={filters.to || undefined} onChange={(e) => onChange({ from: e.target.value })} />
+          <Input type="date" aria-label="To date" title="Booked up to" value={filters.to}
+            min={filters.from || undefined} onChange={(e) => onChange({ to: e.target.value })} />
           <Select
             aria-label="Trip stage"
             options={stageOptions(stageCounts)}
             value={filters.stage}
             onChange={(e) => onChange({ stage: e.target.value })}
           />
-        </div>
-        <div className="w-44">
           <Select
             aria-label="Sort"
             options={SORT_OPTIONS}
             value={filters.sort}
             onChange={(e) => onChange({ sort: e.target.value as ConsignmentSort })}
           />
-        </div>
-        </div>
-      </div>
-
-      {showMore && (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <Input placeholder="From city" aria-label="From city" value={filters.fromCity}
             onChange={(e) => onChange({ fromCity: e.target.value })} />
           <Input placeholder="To city" aria-label="To city" value={filters.toCity}
