@@ -77,8 +77,8 @@ export function FilterBar({
 
   return (
     <div className="space-y-3">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="lg:col-span-2">
+      <div className="grid items-center gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(230px,1.3fr)_minmax(170px,1fr)_minmax(160px,1fr)_auto]">
+        <div className="sm:col-span-2 lg:col-span-1">
           <Input
             placeholder="Search LR no, vehicle, party, e-way bill…"
             aria-label="Search"
@@ -91,35 +91,36 @@ export function FilterBar({
           aria-label="Payment status"
           options={PAYMENT_OPTIONS}
           value={filters.paymentStatus}
+          size="compact"
           onChange={(e) => onChange({ paymentStatus: e.target.value })}
         />
         <Select
           aria-label="POD status"
           options={POD_OPTIONS}
           value={filters.podStatus}
+          size="compact"
           onChange={(e) => onChange({ podStatus: e.target.value })}
         />
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setShowMore((s) => !s)}
-          aria-expanded={showMore}
-          className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-body-sm font-medium text-neutral-600 hover:bg-neutral-50"
-        >
-          <SlidersHorizontal className="h-4 w-4" aria-hidden="true" /> More filters
-        </button>
-        {count > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={onClear}
-            className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-body-sm font-medium text-error-600 hover:bg-error-50"
+            onClick={() => setShowMore((s) => !s)}
+            aria-expanded={showMore}
+            className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-body-sm font-medium text-neutral-600 hover:bg-neutral-50"
           >
-            <X className="h-4 w-4" aria-hidden="true" /> Clear {count} filter{count > 1 ? "s" : ""}
+            <SlidersHorizontal className="h-4 w-4" aria-hidden="true" /> More filters
           </button>
-        )}
-        {dateError && <span role="alert" className="text-body-sm text-error-600">{dateError}</span>}
+          {count > 0 && (
+            <button
+              type="button"
+              onClick={onClear}
+              className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-body-sm font-medium text-error-600 hover:bg-error-50"
+            >
+              <X className="h-4 w-4" aria-hidden="true" /> Clear {count} filter{count > 1 ? "s" : ""}
+            </button>
+          )}
+          {dateError && <span role="alert" className="text-body-sm text-error-600">{dateError}</span>}
+        </div>
       </div>
 
       {showMore && (

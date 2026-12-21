@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
-import { Download, RefreshCw } from "lucide-react";
+import { BookOpen, Download, Users, RefreshCw } from "lucide-react";
 import { ChevronLeft, ChevronRight, Truck } from "@/components/icons";
 
 import { Button } from "@/components/Button";
@@ -52,6 +53,8 @@ function toParams(f: Filters): ConsignmentListParams {
 }
 
 export default function BookingsPage() {
+  const router = useRouter();
+
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
   const [applied, setApplied] = useState<Filters>(EMPTY_FILTERS);
   const [page, setPage] = useState(1);
@@ -392,6 +395,17 @@ export default function BookingsPage() {
               <h1 className="text-h4 font-semibold text-neutral-900">Bookings / LR / Bilty</h1>
             </div>
             <div className="flex items-center gap-2">
+              <Menu
+                trigger={<><BookOpen /> View Ledger</>}
+                triggerClassName="inline-flex h-10 items-center gap-2 rounded-lg border border-neutral-200 bg-white px-3 text-body-sm font-medium text-neutral-700 hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 [&>svg]:h-4 [&>svg]:w-4"
+              >
+                <MenuItem icon={<Users />} onClick={() => router.push("/admin/customers")}>
+                  Customers
+                </MenuItem>
+                <MenuItem icon={<Truck />} onClick={() => router.push("/admin/suppliers")}>
+                  Suppliers
+                </MenuItem>
+              </Menu>
               <Link
                 href="/admin/billing/ready-to-bill"
                 className="inline-flex h-9 items-center rounded-lg border border-neutral-300 bg-white px-3 text-body-sm font-medium text-neutral-700 hover:bg-neutral-50"
@@ -436,8 +450,7 @@ export default function BookingsPage() {
               <EmptyState
                 icon={<Truck className="h-6 w-6" aria-hidden="true" />}
                 title="No consignments found"
-                description={hasActiveFilters ? "Try adjusting your search or filters." : "Create your first consignment to see it here."}
-              />
+                description={hasActiveFilters ? "Try adjusting your search or filters." : "Create your first consignment to see it here."}              />
             ) : (
               <>
                 {error && (

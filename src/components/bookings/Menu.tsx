@@ -2,7 +2,11 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-export function Menu({ trigger, children }: { trigger: ReactNode; children: ReactNode }) {
+export function Menu({
+  trigger, children, triggerClassName,
+}: {
+  trigger: ReactNode; children: ReactNode; triggerClassName?: string;
+}) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -29,7 +33,7 @@ export function Menu({ trigger, children }: { trigger: ReactNode; children: Reac
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-body-sm font-medium text-sky-600 hover:bg-sky-50 [&>svg]:h-4 [&>svg]:w-4"
+        className={triggerClassName ?? "inline-flex items-center gap-2 rounded-full px-4 py-2 text-body-sm font-medium text-sky-600 hover:bg-sky-50 [&>svg]:h-4 [&>svg]:w-4"}
       >
         {trigger}
       </button>
