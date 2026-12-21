@@ -22,6 +22,8 @@ interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "size">
 
   /** Optional element rendered at the right edge, e.g. a unit ("kg") or a button. */
   endAdornment?: ReactNode;
+  /** Disable focus and validation motion for static interfaces. */
+  disableMotion?: boolean;
 
   /**
    * Visual density. "default" preserves the original size used across the
@@ -35,7 +37,7 @@ interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "size">
  * Flat, square text field.
  *
  * - No rounded corners and no box border: the field is a filled surface with a
- *   thin baseline underneath that grows into a brand-coloured line on focus.
+ *   thin baseline underneath and a brand-coloured focus indicator.
  * - Error state turns the baseline and tint red; disabled / read-only fields
  *   look visibly inert.
  */
@@ -49,6 +51,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       helperText,
       startIcon,
       endAdornment,
+      disableMotion = false,
       id,
       required,
       size = "default",
@@ -71,7 +74,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             htmlFor={inputId}
             className={cn(
               "mb-1 block text-[11px] font-semibold uppercase tracking-[0.05em] text-neutral-600",
-              "transition-colors group-focus-within:text-brand-700",
+              !disableMotion && "transition-colors group-focus-within:text-brand-700",
               error && "text-error-600 group-focus-within:text-error-600",
               isCompact && "mb-0.5 text-[10px] tracking-[0.03em]"
             )}
@@ -92,7 +95,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             <span
               className={cn(
                 "pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-neutral-400",
-                "transition-colors group-focus-within:text-brand-600",
+                !disableMotion && "transition-colors group-focus-within:text-brand-600",
                 error && "text-error-500 group-focus-within:text-error-500",
                 isCompact && "left-2"
               )}
@@ -111,7 +114,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
               // Base: flat filled surface, square, no border
               "block h-10 w-full rounded-none border-0 bg-[#f7f5f4] px-3",
               "text-[13px] font-medium text-neutral-900 outline-none",
-              "transition-colors duration-150",
+              !disableMotion && "transition-colors duration-150",
 
               // Placeholder
               "placeholder:font-normal placeholder:text-neutral-400",
@@ -137,7 +140,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 
               // Error tint
               error && "bg-error-50 hover:bg-error-50 focus:bg-white",
-              error && "uts-shake",
+              error && !disableMotion && "uts-shake",
 
               className
             )}
@@ -155,12 +158,12 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             </span>
           )}
 
-          {/* Baseline: thin rest line + animated focus line (replaces the box border) */}
+          {/* Baseline and focus indicator replace the box border. */}
           <span
             aria-hidden="true"
             className={cn(
               "pointer-events-none absolute inset-x-0 bottom-0 h-px bg-neutral-300",
-              "transition-colors group-hover:bg-neutral-400",
+              !disableMotion && "transition-colors group-hover:bg-neutral-400",
               error && "bg-error-500 group-hover:bg-error-500"
             )}
           />
@@ -168,7 +171,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             aria-hidden="true"
             className={cn(
               "pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-brand-600",
-              "transition-transform duration-200 ease-out group-focus-within:scale-x-100",
+              !disableMotion && "transition-transform duration-200 ease-out group-focus-within:scale-x-100",
               error && "scale-x-100 bg-error-500"
             )}
           />
@@ -180,7 +183,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             id={errorId}
             role="alert"
             className={cn(
-              "uts-pop mt-1 text-[11px] font-medium text-error-600",
+              !disableMotion && "uts-pop",
+              "mt-1 text-[11px] font-medium text-error-600",
               isCompact && "mt-0.5 text-[10px]"
             )}
           >

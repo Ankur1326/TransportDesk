@@ -84,8 +84,9 @@ function PodForm({ target, onClose, onConfirm }: Props & { target: NonNullable<P
         <div className="mt-3 space-y-3">
           {mode === "submit" && (
             <>
-              <Input type="date" label="Submitted on" value={date} max={today()} onChange={(e) => { setDate(e.target.value); setError(""); }} />
+              <Input type="date" label="Submitted on" value={date} max={today()} disableMotion onChange={(e) => { setDate(e.target.value); setError(""); }} />
               <Input label="Submitted to (optional)" value={to} maxLength={POD_SUBMITTED_TO_MAX}
+                disableMotion
                 placeholder="e.g. Tata Motors accounts" onChange={(e) => setTo(e.target.value)} />
             </>
           )}
@@ -94,6 +95,7 @@ function PodForm({ target, onClose, onConfirm }: Props & { target: NonNullable<P
             rows={3}
             maxLength={POD_NOTE_MAX}
             value={remark}
+            disableMotion
             error={error && mode === "receive" ? error : undefined}
             placeholder={mode === "receive" ? "e.g. Hard copy received at office" : "e.g. Sent by courier, AWB 12345"}
             onChange={(e) => { setRemark(e.target.value); setError(""); }}
@@ -102,8 +104,8 @@ function PodForm({ target, onClose, onConfirm }: Props & { target: NonNullable<P
         </div>
 
         <div className="mt-4 flex justify-end gap-2">
-          <Button variant="outline" size="sm" onClick={onClose}>Cancel</Button>
-          <Button size="sm" isLoading={busy} onClick={() => void submit()}>
+          <Button variant="outline" size="sm" disableMotion onClick={onClose}>Cancel</Button>
+          <Button size="sm" disableMotion isLoading={busy} onClick={() => void submit()}>
             {mode === "receive" ? "Mark received" : "Mark submitted"}
           </Button>
         </div>

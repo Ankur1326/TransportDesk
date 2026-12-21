@@ -10,6 +10,8 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: Size;
   /** Shows a spinner and disables the button — use during async submits. */
   isLoading?: boolean;
+  /** Disables press/hover transitions and the loading spinner animation. */
+  disableMotion?: boolean;
 }
 
 const variantClasses: Record<Variant, string> = {
@@ -29,21 +31,22 @@ const sizeClasses: Record<Size, string> = {
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = "primary", size = "md", isLoading = false, disabled, children, ...props }, ref) => {
+  ({ className, variant = "primary", size = "md", isLoading = false, disableMotion = false, disabled, children, ...props }, ref) => {
     return (
       <button
         ref={ref}
         disabled={disabled || isLoading}
         aria-busy={isLoading || undefined}
         className={cn(
-          "focus-ring inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-all duration-150 active:translate-y-px disabled:pointer-events-none disabled:opacity-50",
+          "focus-ring inline-flex items-center justify-center gap-2 rounded-lg font-semibold disabled:pointer-events-none disabled:opacity-50",
+          disableMotion ? "transition-none active:translate-y-0" : "transition-all duration-150 active:translate-y-px",
           variant !== "link" && sizeClasses[size],
           variantClasses[variant],
           className
         )}
         {...props}
       >
-        {isLoading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+        {isLoading && <Loader2 className={`h-4 w-4 ${disableMotion ? "" : "animate-spin"}`} aria-hidden="true" />}
         {children}
       </button>
     );

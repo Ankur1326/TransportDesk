@@ -7,7 +7,7 @@ interface SelectOption {
   label: string;
 }
 
-interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
+interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, "size"> {
   label?: string;
   /** Hindi meaning shown in brackets after the label. */
   hi?: string;
@@ -21,7 +21,9 @@ interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
    * app; "compact" is a tighter variant for dense forms (e.g. the billing
    * form) and does not change behavior/validation.
    */
-  size?: any;
+  size?: "default" | "compact";
+  /** Disable focus and hover transitions for static interfaces. */
+  disableMotion?: boolean;
   /**
    * "outlined" (default) is the original boxed select. "flat" matches the flat
    * filled <Input> (same height, label and baseline) so mixed rows line up.
@@ -30,7 +32,7 @@ interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
 }
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(
-  ({ className, label, hi, error, helperText, options, placeholder, id, required, size = "default", variant = "outlined", ...props }, ref) => {
+  ({ className, label, hi, error, helperText, options, placeholder, id, required, size = "default", variant = "outlined", disableMotion = false, ...props }, ref) => {
     const generatedId = useId();
     const selectId = id ?? generatedId;
     const helperId = `${selectId}-helper`;
@@ -44,7 +46,8 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           <label
             htmlFor={selectId}
             className={cn(
-              "mb-1.5 block text-body-sm font-medium text-neutral-800 transition-colors group-focus-within:text-brand-700",
+              "mb-1.5 block text-body-sm font-medium text-neutral-800",
+              !disableMotion && "transition-colors group-focus-within:text-brand-700",
               isCompact && "mb-0.5 text-[9.5px] font-semibold uppercase tracking-[0.02em] text-neutral-600",
               isFlat && "mb-1 text-[11px] font-semibold uppercase tracking-[0.05em] text-neutral-600"
             )}
@@ -64,7 +67,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             aria-describedby={error ? errorId : helperText ? helperId : undefined}
             className={cn(
               "focus-ring h-11 w-full appearance-none rounded-lg border border-neutral-300 bg-white px-3.5 pr-9 text-body text-neutral-900",
-              "transition-colors hover:border-neutral-400",
+              !disableMotion && "transition-colors hover:border-neutral-400",
               isCompact && "h-8 rounded-md px-2 pr-6 text-[12px]",
               isFlat && "h-10 rounded-none border-0 border-b border-neutral-300 bg-neutral-100 px-3 pr-9 text-[13px] font-medium hover:border-neutral-400 hover:bg-neutral-200/60 focus:bg-white disabled:cursor-not-allowed disabled:text-neutral-400",
               isFlat && error && "bg-error-50 hover:bg-error-50",

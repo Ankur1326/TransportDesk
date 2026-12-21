@@ -48,8 +48,8 @@ function CancelForm({ row, onClose, onConfirm }: Props & { row: ConsignmentListI
         />
         <p className="text-right text-[11px] text-neutral-400">{reason.length}/200</p>
         <div className="mt-3 flex justify-end gap-2">
-          <Button variant="outline" size="sm" onClick={onClose}>Keep LR</Button>
-          <Button variant="danger" size="sm" isLoading={busy}
+          <Button variant="outline" size="sm" disableMotion onClick={onClose}>Keep LR</Button>
+          <Button variant="danger" size="sm" disableMotion isLoading={busy}
             onClick={async () => {
               setBusy(true);
               try { await onConfirm(reason.trim()); } finally { setBusy(false); }

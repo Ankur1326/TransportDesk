@@ -105,15 +105,15 @@ function AccountForm({ row, onClose, onSave }: Props & { row: ConsignmentListIte
         </div>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <Select label="Payment status" options={STATUS_OPTIONS} value={status}
+          <Select label="Payment status" options={STATUS_OPTIONS} value={status} disableMotion
             onChange={(e) => setStatus(e.target.value)} />
-          <Input label="Amount received (₹)" inputMode="decimal" value={amount} error={error}
+          <Input label="Amount received (₹)" inputMode="decimal" value={amount} error={error} disableMotion
             onChange={(e) => onAmountChange(e.target.value)} />
-          <Input label="Received on" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-          <Select label="Mode" options={MODE_OPTIONS} value={mode} onChange={(e) => setMode(e.target.value)} />
-          <Input label="UTR / Cheque no" value={utr} maxLength={60} onChange={(e) => setUtr(e.target.value)} />
-          <Input label="MR number" value={mrNo} maxLength={60} onChange={(e) => setMrNo(e.target.value)} />
-          <Input label="MR date" type="date" value={mrDate} onChange={(e) => setMrDate(e.target.value)} />
+          <Input label="Received on" type="date" value={date} disableMotion onChange={(e) => setDate(e.target.value)} />
+          <Select label="Mode" options={MODE_OPTIONS} value={mode} disableMotion onChange={(e) => setMode(e.target.value)} />
+          <Input label="UTR / Cheque no" value={utr} maxLength={60} disableMotion onChange={(e) => setUtr(e.target.value)} />
+          <Input label="MR number" value={mrNo} maxLength={60} disableMotion onChange={(e) => setMrNo(e.target.value)} />
+          <Input label="MR date" type="date" value={mrDate} disableMotion onChange={(e) => setMrDate(e.target.value)} />
         </div>
 
         {received > total && total > 0 && (
@@ -121,8 +121,8 @@ function AccountForm({ row, onClose, onSave }: Props & { row: ConsignmentListIte
         )}
 
         <div className="mt-5 flex justify-end gap-2">
-          <Button variant="outline" size="sm" onClick={onClose}>Close</Button>
-          <Button size="sm" isLoading={saving} onClick={submit}>Save</Button>
+          <Button variant="outline" size="sm" disableMotion onClick={onClose}>Close</Button>
+          <Button size="sm" disableMotion isLoading={saving} onClick={submit}>Save</Button>
         </div>
       </div>
     </div>

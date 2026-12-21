@@ -13,6 +13,8 @@ interface ConfirmDialogProps {
   cancelLabel?: string;
   /** Renders the confirm button in the danger (red) style — use for destructive actions. */
   destructive?: boolean;
+  /** Disables button motion when used in a static interface. */
+  disableMotion?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -24,6 +26,7 @@ export function ConfirmDialog({
   confirmLabel = "Confirm",
   cancelLabel = "Cancel",
   destructive = false,
+  disableMotion = false,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -73,10 +76,10 @@ export function ConfirmDialog({
         </div>
 
         <div className="mt-6 flex justify-end gap-3">
-          <Button variant="outline" size="sm" onClick={onCancel}>
+          <Button variant="outline" size="sm" disableMotion={disableMotion} onClick={onCancel}>
             {cancelLabel}
           </Button>
-          <Button ref={confirmRef} variant={destructive ? "danger" : "primary"} size="sm" onClick={onConfirm}>
+          <Button ref={confirmRef} variant={destructive ? "danger" : "primary"} size="sm" disableMotion={disableMotion} onClick={onConfirm}>
             {confirmLabel}
           </Button>
         </div>

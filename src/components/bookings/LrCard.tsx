@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  ArrowRight, CalendarDays, Calculator, ClipboardCheck, Copy, Eye as EyeIcon, FileCheck2, FileText, Link2,
+  ArrowRight, CalendarDays, Calculator, ClipboardCheck, Eye as EyeIcon, FileCheck2, FileText,
   MessageCircle, MoreHorizontal, PackageCheck, RefreshCcw, Send, Share2, Undo2, Upload, UserRound, UserRoundCheck, XCircle,
 } from "lucide-react";
 import { Eye, Pencil, Printer, Trash2, Truck } from "@/components/icons";
@@ -53,24 +53,11 @@ const PAY_VARIANT: Record<string, "success" | "warning" | "error" | "neutral"> =
   Paid: "success", "Partially Paid": "warning", Pending: "error", Cancelled: "neutral",
 };
 
-const TRACK_CSS = `
-@keyframes lr-drive-in { from { left: 0; } to { left: var(--lr-to); } }
-@keyframes lr-road { from { background-position: 0 0; } to { background-position: -24px 0; } }
-@keyframes lr-bob { from { transform: translateY(0); } to { transform: translateY(-1.5px); } }
-@keyframes lr-beacon { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.15); } }
-@keyframes lr-pop { 0% { transform: scale(.5); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
-@keyframes lr-ripple { from { opacity: .55; transform: scale(1); } to { opacity: 0; transform: scale(2.2); } }
-@media (prefers-reduced-motion: reduce) { .lr-anim, .lr-anim * { animation: none !important; } }
-`;
-
 const TRUCK_W = 44;
 const PROGRESS: Record<Exclude<LrStatus, "Cancelled">, number> = { Booked: 0, "On Route": 50, Delivered: 100 };
 
 /**
- * A truck on a road between the booking point and the destination.
- *  - Booked:   parked at the start, beacon blinking.
- *  - On Route: driving on a moving road, bobbing along.
- *  - Delivered: arrives and the package pops with a ripple.
+ * A static shipment tracker showing the booked, in-transit, and delivered stages.
  */
 function TruckTracker({ status }: { status: Exclude<LrStatus, "Cancelled"> }) {
   const pct = PROGRESS[status];
@@ -79,9 +66,7 @@ function TruckTracker({ status }: { status: Exclude<LrStatus, "Cancelled"> }) {
   const delivered = status === "Delivered";
 
   return (
-    <div className="lr-anim w-full max-w-sm" role="img" aria-label={`Shipment status: ${status}`}>
-      <style href="lr-track-css" precedence="default">{TRACK_CSS}</style>
-
+    <div className="w-full max-w-sm" role="img" aria-label={`Shipment status: ${status}`}>
       <div className="flex items-center gap-2">
         {/* origin */}
         <span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-amber-200 bg-amber-50 text-amber-700 shadow-sm">
@@ -90,7 +75,7 @@ function TruckTracker({ status }: { status: Exclude<LrStatus, "Cancelled"> }) {
             <circle cx="12" cy="10" r="2.5" fill="white" />
           </svg>
           {status === "Booked" && (
-            <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full border border-white bg-amber-500" style={{ animation: "lr-beacon 1.4s ease-in-out infinite" }} />
+            <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full border border-white bg-amber-500" />
           )}
         </span>
 
@@ -98,7 +83,7 @@ function TruckTracker({ status }: { status: Exclude<LrStatus, "Cancelled"> }) {
         <div className="relative h-9 flex-1">
           <div className="absolute inset-x-0 top-[23px] h-[9px] -translate-y-1/2 overflow-hidden rounded-full border-y-2 border-neutral-400 bg-neutral-300 shadow-inner">
             <div
-              className={`h-full transition-[width] duration-700 ${delivered ? "bg-green-500" : driving ? "bg-blue-500" : "bg-amber-500"}`}
+              className={`h-full ${delivered ? "bg-green-500" : driving ? "bg-blue-500" : "bg-amber-500"}`}
               style={{ width: `${pct}%` }}
             />
             <div
@@ -106,7 +91,6 @@ function TruckTracker({ status }: { status: Exclude<LrStatus, "Cancelled"> }) {
               style={{
                 backgroundImage: "repeating-linear-gradient(90deg, rgba(255,255,255,.95) 0 7px, transparent 7px 15px)",
                 backgroundSize: "15px 100%",
-                animation: driving ? "lr-road .55s linear infinite" : undefined,
               }}
             />
           </div>
@@ -116,14 +100,11 @@ function TruckTracker({ status }: { status: Exclude<LrStatus, "Cancelled"> }) {
             style={{
               left,
               width: TRUCK_W,
-              ["--lr-to" as string]: left,
-              animation: "lr-drive-in 1.2s cubic-bezier(.22,1,.36,1) both",
             }}
           >
             <svg
               viewBox="0 0 64 40"
               className="block h-9 w-11 drop-shadow-sm"
-              style={driving ? { animation: "lr-bob .35s ease-in-out infinite alternate" } : undefined}
               aria-hidden="true"
             >
               <path d="M5 7.5A3.5 3.5 0 0 1 8.5 4h31A3.5 3.5 0 0 1 43 7.5V27H5z" fill="#fff" stroke="#475569" strokeWidth="1.5" />
@@ -147,10 +128,7 @@ function TruckTracker({ status }: { status: Exclude<LrStatus, "Cancelled"> }) {
 
         {/* destination */}
         <span className={`relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full border shadow-sm ${delivered ? "border-green-600 bg-green-600 text-white" : "border-neutral-200 bg-neutral-100 text-neutral-400"}`}
-          style={delivered ? { animation: "lr-pop .5s .9s cubic-bezier(.34,1.56,.64,1) both" } : undefined}>
-          {delivered && (
-            <span className="absolute inset-0 rounded-full bg-green-500" style={{ animation: "lr-ripple 1.4s 1s ease-out 2 both" }} aria-hidden="true" />
-          )}
+        >
           <PackageCheck className="relative h-4 w-4" aria-hidden="true" />
         </span>
       </div>
@@ -165,7 +143,7 @@ function TruckTracker({ status }: { status: Exclude<LrStatus, "Cancelled"> }) {
 }
 
 const ACTION_CLS =
-  "inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-body-sm font-medium text-neutral-700 transition hover:bg-white hover:text-brand-700 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 [&>svg]:h-4 [&>svg]:w-4";
+  "inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-body-sm font-medium text-neutral-700 hover:bg-white hover:text-brand-700 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 [&>svg]:h-4 [&>svg]:w-4";
 const ACTION_DISABLED = "cursor-not-allowed text-neutral-300";
 
 /** Dropdown with the same look as the action buttons; opens upward when there is no room below. */
@@ -264,7 +242,7 @@ export function LrCard({
       aria-label={`Open LR ${item.consignmentNumber} as PDF`}
       onClick={() => actions.open(item)}
       onKeyDown={(e) => { if (e.key === "Enter" && e.target === e.currentTarget) actions.open(item); }}
-      className={`group relative cursor-pointer rounded-xl border bg-white shadow-sm transition hover:border-neutral-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
+      className={`group relative cursor-pointer rounded-xl border bg-white shadow-sm hover:border-neutral-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
         selected ? "border-brand-500 ring-1 ring-brand-500" : "border-neutral-200"
       } ${busy ? "pointer-events-none opacity-60" : ""}`}
     >
@@ -297,7 +275,7 @@ export function LrCard({
                 <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
                 {formatDate(item.bookingDate)}
               </span>
-              <span className="hidden items-center gap-1 text-caption font-medium text-brand-700 opacity-0 transition group-hover:opacity-100 sm:inline-flex">
+              <span className="hidden items-center gap-1 text-caption font-medium text-brand-700 opacity-0 group-hover:opacity-100 sm:inline-flex">
                 <FileText className="h-3.5 w-3.5" aria-hidden="true" /> View PDF
               </span>
             </div>
@@ -371,7 +349,7 @@ export function LrCard({
             {!cancelled && total > 0 && (
               <div className="mt-2">
                 <div className="h-1.5 overflow-hidden rounded-full bg-neutral-200" role="progressbar" aria-valuenow={paidPct} aria-valuemin={0} aria-valuemax={100} aria-label="Amount received">
-                  <div className="h-full rounded-full bg-green-500 transition-all" style={{ width: `${paidPct}%` }} />
+                  <div className="h-full rounded-full bg-green-500" style={{ width: `${paidPct}%` }} />
                 </div>
                 <div className="mt-1 flex justify-between text-[12px]">
                   <span className={received > 0 ? "text-green-700" : "text-neutral-400"}>Received {formatINR(received)}</span>
@@ -450,7 +428,7 @@ export function LrCard({
 
 export function LrCardSkeleton() {
   return (
-    <div className="relative animate-pulse rounded-xl border border-neutral-200 bg-white shadow-sm">
+    <div className="relative rounded-xl border border-neutral-200 bg-white shadow-sm">
       <span className="absolute inset-y-0 left-0 w-8 rounded-l-xl bg-neutral-200" />
       <div className="space-y-4 px-4 pb-3 pl-12 pt-4">
         <div className="flex items-center justify-between">

@@ -73,9 +73,9 @@ function ShareOptions({ row, onClose }: { row: ConsignmentListItem; onClose: () 
               type="button"
               disabled={busyKey !== null}
               onClick={() => void download(o.key)}
-              className="flex w-full items-center justify-center gap-3 rounded-full bg-white px-5 py-3 text-body-md font-medium text-slate-700 shadow-md transition hover:shadow-lg disabled:cursor-wait disabled:opacity-60 [&>svg]:h-6 [&>svg]:w-6 [&>svg]:text-slate-400"
+              className="flex w-full items-center justify-center gap-3 rounded-full bg-white px-5 py-3 text-body-md font-medium text-slate-700 shadow-md hover:shadow-lg disabled:cursor-wait disabled:opacity-60 [&>svg]:h-6 [&>svg]:w-6 [&>svg]:text-slate-400"
             >
-              {busyKey === o.key ? <Loader2 className="animate-spin" aria-hidden="true" /> : o.icon}
+              {busyKey === o.key ? <Loader2 aria-hidden="true" /> : o.icon}
               {busyKey === o.key ? "Preparing PDF…" : o.label}
             </button>
           ))}

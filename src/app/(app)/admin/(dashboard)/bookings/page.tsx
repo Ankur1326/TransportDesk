@@ -412,9 +412,10 @@ export default function BookingsPage() {
               >
                 Ready to bill
               </Link>
-              <Button variant="outline" size="sm" onClick={() => void fetchList()} isLoading={isFetching && hasLoaded}
-                aria-label="Refresh list">
-                {!(isFetching && hasLoaded) && <RefreshCw className="h-4 w-4" aria-hidden="true" />} Refresh
+              <Button variant="outline" size="sm" onClick={() => void fetchList()} disabled={isFetching && hasLoaded}
+                disableMotion aria-label="Refresh list">
+                <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                {isFetching && hasLoaded ? "Refreshing…" : "Refresh"}
               </Button>
               <Menu trigger={<><Download /> Export CSV</>}>
                 <MenuItem icon={<Download />} onClick={() => downloadCsv(items, "bilties-page")} disabled={items.length === 0}>
@@ -465,7 +466,7 @@ export default function BookingsPage() {
                   Select all on this page
                 </label>
 
-                <div className={`space-y-3 transition-opacity ${isFetching ? "opacity-60" : ""}`} aria-busy={isFetching}>
+                <div className={`space-y-3 ${isFetching ? "opacity-60" : ""}`} aria-busy={isFetching}>
                   {items.map((item) => (
                     <LrCard
                       key={item._id}
@@ -486,19 +487,20 @@ export default function BookingsPage() {
                         aria-label="Rows per page"
                         options={PAGE_SIZES.map((n) => ({ value: String(n), label: `${n} / page` }))}
                         value={String(limit)}
+                        disableMotion
                         onChange={(e) => { setLimit(Number(e.target.value)); setPage(1); }}
                       />
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Button variant="outline" size="sm" disabled={pagination.page <= 1 || isFetching}
+                    <Button variant="outline" size="sm" disabled={pagination.page <= 1 || isFetching} disableMotion
                       onClick={() => setPage((p) => Math.max(1, p - 1))}>
                       <ChevronLeft className="h-4 w-4" aria-hidden="true" /> Prev
                     </Button>
                     <span className="px-1 text-body-sm text-neutral-600">
                       Page {pagination.page} of {pagination.totalPages}
                     </span>
-                    <Button variant="outline" size="sm" disabled={pagination.page >= pagination.totalPages || isFetching}
+                    <Button variant="outline" size="sm" disabled={pagination.page >= pagination.totalPages || isFetching} disableMotion
                       onClick={() => setPage((p) => Math.min(pagination.totalPages, p + 1))}>
                       Next <ChevronRight className="h-4 w-4" aria-hidden="true" />
                     </Button>
@@ -530,6 +532,7 @@ export default function BookingsPage() {
       <PodDialog target={podDialog} onClose={() => setPodDialog(null)} onConfirm={confirmPod} />
       <ConfirmDialog
         open={Boolean(podRollbackTarget)}
+        disableMotion
         title={podRollbackTarget ? `Roll back POD to ${rollbackTarget(getPodStatus(podRollbackTarget)) ?? "Pending"}?` : "Roll back POD?"}
         description={podRollbackTarget ? `LR ${podRollbackTarget.consignmentNumber} goes back one step. This is recorded in its history.` : undefined}
         confirmLabel={busy ? "Rolling back…" : "Roll back"}
@@ -538,6 +541,7 @@ export default function BookingsPage() {
       />
       <ConfirmDialog
         open={Boolean(podRemoveTarget)}
+        disableMotion
         title="Remove this POD?"
         description={podRemoveTarget ? `The proof of delivery for LR ${podRemoveTarget.consignmentNumber} will be deleted. The LR status won't change.` : undefined}
         confirmLabel={busy ? "Removing…" : "Remove"}
@@ -547,6 +551,7 @@ export default function BookingsPage() {
       />
       <ConfirmDialog
         open={Boolean(deleteTarget)}
+        disableMotion
         title="Delete this consignment?"
         description={deleteTarget ? `This will permanently delete LR ${deleteTarget.consignmentNumber}. This can't be undone.` : undefined}
         confirmLabel={busy ? "Deleting…" : "Delete"}

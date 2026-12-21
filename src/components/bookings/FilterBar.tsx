@@ -84,6 +84,7 @@ export function FilterBar({
             aria-label="Search"
             startIcon={<Search className="h-4 w-4" aria-hidden="true" />}
             value={filters.search}
+            disableMotion
             onChange={(e) => onChange({ search: e.target.value })}
           />
         </div>
@@ -92,6 +93,7 @@ export function FilterBar({
           options={PAYMENT_OPTIONS}
           value={filters.paymentStatus}
           size="compact"
+          disableMotion
           onChange={(e) => onChange({ paymentStatus: e.target.value })}
         />
         <Select
@@ -99,6 +101,7 @@ export function FilterBar({
           options={POD_OPTIONS}
           value={filters.podStatus}
           size="compact"
+          disableMotion
           onChange={(e) => onChange({ podStatus: e.target.value })}
         />
         <div className="flex flex-wrap items-center gap-2">
@@ -126,30 +129,32 @@ export function FilterBar({
       {showMore && (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Input type="date" aria-label="From date" title="Booked from" value={filters.from}
-            max={filters.to || undefined} onChange={(e) => onChange({ from: e.target.value })} />
+            max={filters.to || undefined} disableMotion onChange={(e) => onChange({ from: e.target.value })} />
           <Input type="date" aria-label="To date" title="Booked up to" value={filters.to}
-            min={filters.from || undefined} onChange={(e) => onChange({ to: e.target.value })} />
+            min={filters.from || undefined} disableMotion onChange={(e) => onChange({ to: e.target.value })} />
           <Select
             aria-label="Trip stage"
             options={stageOptions(stageCounts)}
             value={filters.stage}
+            disableMotion
             onChange={(e) => onChange({ stage: e.target.value })}
           />
           <Select
             aria-label="Sort"
             options={SORT_OPTIONS}
             value={filters.sort}
+            disableMotion
             onChange={(e) => onChange({ sort: e.target.value as ConsignmentSort })}
           />
-          <Input placeholder="From city" aria-label="From city" value={filters.fromCity}
+          <Input placeholder="From city" aria-label="From city" value={filters.fromCity} disableMotion
             onChange={(e) => onChange({ fromCity: e.target.value })} />
-          <Input placeholder="To city" aria-label="To city" value={filters.toCity}
+          <Input placeholder="To city" aria-label="To city" value={filters.toCity} disableMotion
             onChange={(e) => onChange({ toCity: e.target.value })} />
-          <Input placeholder="Consignor" aria-label="Consignor" value={filters.consignor}
+          <Input placeholder="Consignor" aria-label="Consignor" value={filters.consignor} disableMotion
             onChange={(e) => onChange({ consignor: e.target.value })} />
-          <Input placeholder="Consignee" aria-label="Consignee" value={filters.consignee}
+          <Input placeholder="Consignee" aria-label="Consignee" value={filters.consignee} disableMotion
             onChange={(e) => onChange({ consignee: e.target.value })} />
-          <Input placeholder="Vehicle no" aria-label="Vehicle number" value={filters.vehicle}
+          <Input placeholder="Vehicle no" aria-label="Vehicle number" value={filters.vehicle} disableMotion
             onChange={(e) => onChange({ vehicle: e.target.value })} />
         </div>
       )}
