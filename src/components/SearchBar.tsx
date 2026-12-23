@@ -21,7 +21,7 @@ const SearchBar = ({ filterQuery, setFilterQuery, placeHolder, fieldName, width 
                 type="text"
                 value={inputValue}
                 onChange={(e) => setFilterQuery({ ...filterQuery, [fieldName]: e.target.value })}
-                className="text-sm w-full border border-gray-300 dark:border-gray-700 px-4 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-[#66B788]/50 dark:bg-gray-800 dark:text-white pr-10"
+                className="text-sm w-full border border-gray-300 dark:border-gray-700 px-4 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-500/50 dark:bg-gray-800 dark:text-white pr-10"
                 style={{ width: width ? `${width}px` : 'auto' }}
                 placeholder={placeHolder}
                 onKeyDown={(e) => {

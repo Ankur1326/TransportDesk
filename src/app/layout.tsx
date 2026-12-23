@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Geist } from "next/font/google";
+import { IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
 import { Providers } from "@/app/(app)/providers";
@@ -7,11 +7,10 @@ import { cn } from "@/lib/utils";
 import { brand } from "@/lib/brand";
 import { getSiteUrl } from "@/lib/site-url";
 
-const geist = Geist({subsets:['latin'],variable:'--font-sans'});
-
-const inter = Inter({
+const ibmPlexSans = IBM_Plex_Sans({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: "variable",
+  variable: "--font-ibm-plex",
   display: "swap",
 });
 
@@ -31,7 +30,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F5F4F0",
+  themeColor: "#eeefe9",
 };
 
 export default function RootLayout({
@@ -40,7 +39,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={cn("font-sans", geist.variable)} suppressHydrationWarning>
+    <html lang="en" className={cn("font-sans", ibmPlexSans.variable)} suppressHydrationWarning>
       <body>
         <Providers>{children}</Providers>
         <Toaster position="bottom-right" reverseOrder={false} />

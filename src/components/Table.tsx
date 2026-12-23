@@ -95,14 +95,14 @@ const Table = <T,>({
                                         placeholder="Search..."
                                         value={searchQuery}
                                         onChange={handleSearchInputChange}
-                                        className="w-full pl-10 pr-4 py-2.5 border border-gray-200 dark:border-gray-600 rounded-md text-sm text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 focus:outline-none focus:ring-1 focus:ring-[#DB7007] focus:border-[#DB7007] transition-all"
+                                        className="w-full pl-10 pr-4 py-2.5 border border-gray-200 dark:border-gray-600 rounded-md text-sm text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 focus:outline-none focus:ring-1 focus:ring-brand-500 focus:border-brand-500 transition-all"
                                     />
                                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                         <Search className="h-4 w-4 text-gray-400" />
                                     </div>
                                     <button
                                         type="submit"
-                                        className="absolute inset-y-0 right-0 pr-3 flex items-center text-sm font-medium text-[#DB7007] hover:text-[#A84F00] transition-colors"
+                                        className="absolute inset-y-0 right-0 pr-3 flex items-center text-sm font-medium text-brand-700 hover:text-brand-800 transition-colors"
                                     >
                                         Search
                                     </button>
@@ -115,7 +115,7 @@ const Table = <T,>({
                         <button
                             onClick={handleFilterToggle}
                             className={`flex items-center gap-2 px-4 py-2.5 rounded-md text-sm font-medium transition-all ${showFilters
-                                ? 'bg-[#DB7007]/10 text-[#DB7007] border border-[#DB7007]'
+                                ? 'bg-brand-100 text-brand-800 border border-brand-500'
                                 : 'bg-gray-50 dark:bg-gray-200 text-gray-700 dark:text-gray-300 border border-transparent hover:bg-gray-200 dark:hover:bg-gray-600'
                                 }`}
                         >
@@ -260,7 +260,7 @@ const Table = <T,>({
                     <div className="sticky top-0 z-10 p-3 mb-3 bg-white dark:bg-gray-800 rounded-md shadow-sm border border-gray-200 dark:border-gray-700 flex items-center justify-between">
                         <div className="flex items-center gap-2">
                             <div
-                                className={`w-5 h-5 rounded-md flex items-center justify-center cursor-pointer transition-colors duration-300 ${selectAllChecked ? 'bg-[#66B788]' : 'bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600'}`}
+                                className={`w-5 h-5 rounded-md flex items-center justify-center cursor-pointer transition-colors duration-300 ${selectAllChecked ? 'bg-success-500' : 'bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600'}`}
                                 onClick={() => onSelectAll(!selectAllChecked)}
                                 role="checkbox"
                                 aria-checked={selectAllChecked}
@@ -288,12 +288,12 @@ const Table = <T,>({
                                     className="bg-white dark:bg-gray-800 p-4 rounded-md shadow-sm border border-gray-200 dark:border-gray-700 relative overflow-hidden"
                                 >
                                     {/* Left accent border */}
-                                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-[#66B788]"></div>
+                                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-success-500"></div>
 
                                     <div className="flex items-center justify-between mb-3 pl-2">
                                         {/* Item number and title */}
                                         <div className="flex items-center flex-1 min-w-0 pr-2">
-                                            <span className="inline-flex items-center justify-center h-6 w-6 flex-shrink-0 rounded-full bg-[#66B788]/10 text-[#66B788] text-xs font-medium mr-2">
+                                            <span className="inline-flex items-center justify-center h-6 w-6 flex-shrink-0 rounded-full bg-success-500/10 text-success-600 text-xs font-medium mr-2">
                                                 #{index + 1}
                                             </span>
                                             <div className="font-medium text-gray-900 dark:text-gray-100 line-clamp-1 truncate">
@@ -332,11 +332,11 @@ const Table = <T,>({
                                             className="mt-3 flex items-center justify-center w-full py-2 px-3 rounded-md bg-gray-50 dark:bg-gray-700/50 text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors group"
                                             aria-expanded={expandedRows.has(index)}
                                         >
-                                            <span className="text-[#66B788] mr-1.5">
+                                            <span className="text-success-600 mr-1.5">
                                                 {expandedRows.has(index) ? 'Show less' : 'Show more details'}
                                             </span>
                                             <ChevronRight
-                                                className={`h-4 w-4 text-[#66B788] transition-transform duration-200 ease-in-out group-hover:translate-x-0.5 ${expandedRows.has(index) ? 'rotate-90' : ''}`}
+                                                className={`h-4 w-4 text-success-600 transition-transform duration-200 ease-in-out group-hover:translate-x-0.5 ${expandedRows.has(index) ? 'rotate-90' : ''}`}
                                             />
                                         </button>
                                     )}
@@ -410,7 +410,7 @@ const Table = <T,>({
             {isLoading && (
                 <div className="absolute inset-0 flex items-center justify-center bg-white/50 dark:bg-gray-900/50 backdrop-blur-sm z-10">
                     <div className="flex flex-col items-center justify-center space-y-2 bg-white dark:bg-gray-800 p-4 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
-                        <Loader2 className="h-8 w-8 animate-spin text-[#DB7007]" />
+                        <Loader2 className="h-8 w-8 animate-spin text-brand-700" />
                         <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Loading data...</span>
                     </div>
                 </div>

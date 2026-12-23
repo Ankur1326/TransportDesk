@@ -97,7 +97,7 @@ const Pagination: React.FC<PaginationProps> = ({
             <select
               value={itemsPerPage}
               onChange={(e) => handleItemPerPageChange(e)}
-              className="appearance-none px-3 py-1.5 pr-8 border border-gray-300 dark:border-gray-700 rounded-md text-sm bg-white dark:bg-gray-800 text-gray-700 dark:text-white focus:outline-none focus:ring-1 focus:ring-[#DB7007]/50 focus:border-[#DB7007] shadow-sm"
+              className="appearance-none px-3 py-1.5 pr-8 border border-gray-300 dark:border-gray-700 rounded-md text-sm bg-white dark:bg-gray-800 text-gray-700 dark:text-white focus:outline-none focus:ring-1 focus:ring-brand-500/50 focus:border-brand-500 shadow-sm"
             >
               {[10, 20, 50, 100].map(size => (
                 <option key={size} value={size}>
@@ -150,7 +150,7 @@ const Pagination: React.FC<PaginationProps> = ({
                 onClick={() => goToPage(pageNum)}
                 className={`flex items-center justify-center w-9 h-9 text-sm font-medium rounded-md transition-colors
                   ${pageNum === currentPage
-                    ? 'bg-[#DB7007] text-neutral-950 border border-[#DB7007]'
+                    ? 'bg-brand-500 text-neutral-950 border border-brand-500'
                     : 'border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
                   }`}
               >
