@@ -90,6 +90,11 @@ export function LorryHireSheet({
       <div className="border border-slate-900">
         {/* Company header */}
         <div className="px-3 pb-2 pt-2">
+          {settings.city.trim() && (
+            <p className="text-center text-xs italic tracking-wide text-slate-500">
+              Subject to {settings.city.trim()} Jurisdiction
+            </p>
+          )}
           <div className="flex items-center justify-center gap-4">
             {info.logo && <img src={info.logo} alt={`${companyName} logo`} className="h-[64px] w-[64px] shrink-0 object-contain" />}
             <h1 className="text-center text-[24px] font-bold uppercase tracking-wide text-[#EF6711]">{companyName}</h1>

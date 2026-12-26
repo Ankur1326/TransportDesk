@@ -1,6 +1,7 @@
 import mongoose, { type Model } from "mongoose";
 
 import dbConnect from "@/lib/db";
+import CompanySettings from "@/models/CompanySettings";
 import { isCloudinaryConfigured, uploadPdf } from "@/lib/cloudinary";
 import { renderPageToPdf } from "@/lib/lr-pdf";
 
@@ -29,6 +30,22 @@ export interface PdfKind {
   folder: string;
   /** Bare, server-rendered sheet page that headless Chromium prints. */
   sheetPath: (id: string) => string;
+}
+
+export async function getCompanyPdfSourceUpdatedAt(
+  documentUpdatedAt: Date | undefined,
+  companyId: string,
+  templateVersion: string
+): Promise<string> {
+  await dbConnect();
+  const settings = await CompanySettings.findOne({ ownerId: companyId })
+    .select("updatedAt")
+    .lean();
+  return [
+    documentUpdatedAt?.toISOString() ?? "",
+    settings?.updatedAt?.toISOString() ?? "",
+    templateVersion,
+  ].join(":");
 }
 
 export interface BuildPdfOptions {

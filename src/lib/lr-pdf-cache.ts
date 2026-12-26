@@ -1,6 +1,14 @@
 import ConsignmentModel from "@/models/Consignment";
 import { LR_STANDARD_COPIES } from "@/lib/lr-copies";
-import { buildAndStorePdf, warmPdf, type BuildPdfOptions, type PdfKind } from "@/lib/pdf-cache";
+import {
+  buildAndStorePdf,
+  getCompanyPdfSourceUpdatedAt,
+  warmPdf,
+  type BuildPdfOptions,
+  type PdfKind,
+} from "@/lib/pdf-cache";
+
+const LR_PDF_TEMPLATE_VERSION = "3";
 
 /**
  * Stored LR PDFs (see src/lib/pdf-cache.ts for how freshness works), so opening
@@ -14,6 +22,8 @@ export const LR_PDF: PdfKind = {
   model: ConsignmentModel,
   folder: "lr-pdf",
   sheetPath: (id) => `/admin/lr/${encodeURIComponent(id)}`,
+  getSourceUpdatedAt: (documentUpdatedAt, companyId) =>
+    getCompanyPdfSourceUpdatedAt(documentUpdatedAt, companyId, LR_PDF_TEMPLATE_VERSION),
 };
 
 export function pdfVariantKey(copies: readonly string[]): string {

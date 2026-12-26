@@ -108,6 +108,10 @@ export function LorryCopy({ values, copyName, company, lrFormat }: {
           style={{ backgroundImage: `url("${background.backgroundImage}")` }}
         />
       )}
+      {company.city.trim() && (
+        <div className="lr-jurisdiction">Subject to {company.city.trim()} Jurisdiction</div>
+      )}
+      <div className="lr-page-content">
       {/* ================================================================== */}
       {/* HEADER                                                             */}
       {/* ================================================================== */}
@@ -483,6 +487,7 @@ export function LorryCopy({ values, copyName, company, lrFormat }: {
         </div>
         {copyName && <strong>{copyName}</strong>}
       </div>
+      </div>
     </div>
   );
 }
@@ -716,7 +721,6 @@ export const LR_CSS = `
   width: 287mm;
   height: 200mm;
   background: #fff;
-  border: 1.5px solid #16213e;
   color: #1a1a2e;
   position: relative;
   font-family: "Segoe UI", Arial, Helvetica, sans-serif;
@@ -725,6 +729,14 @@ export const LR_CSS = `
   letter-spacing: 0.2px;
   display: flex;
   flex-direction: column;
+}
+
+.lr-page-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1.5px solid #16213e;
 }
 
         .lr-background {
@@ -744,8 +756,11 @@ export const LR_CSS = `
         }
 
         .lr-page.lr-format-modern {
-          border-color: #0f766e;
           font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .lr-format-modern .lr-page-content {
+          border-color: #0f766e;
         }
 
         .lr-format-modern .lr-header {
@@ -824,8 +839,11 @@ export const LR_CSS = `
         /* EXECUTIVE — navy band, gold accents                               */
         /* ---------------------------------------------------------------- */
         .lr-page.lr-format-executive {
-          border: 2px solid #0b1f3a;
           font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+        }
+
+        .lr-format-executive .lr-page-content {
+          border: 2px solid #0b1f3a;
         }
 
         .lr-format-executive .lr-header {
@@ -942,10 +960,13 @@ export const LR_CSS = `
         /* MINIMAL — hairlines, light headings                               */
         /* ---------------------------------------------------------------- */
         .lr-page.lr-format-minimal {
-          border: 1px solid #cbd5e1;
           color: #0f172a;
           font-family: "Inter", "Segoe UI", Arial, Helvetica, sans-serif;
           letter-spacing: 0;
+        }
+
+        .lr-format-minimal .lr-page-content {
+          border: 1px solid #cbd5e1;
         }
 
         .lr-format-minimal * {
@@ -1022,11 +1043,14 @@ export const LR_CSS = `
         /* BOLD — black rules, yellow band, copier-proof                     */
         /* ---------------------------------------------------------------- */
         .lr-page.lr-format-bold {
-          border: 3px solid #000;
           color: #000;
           font-family: Arial, Helvetica, sans-serif;
           font-weight: 600;
           letter-spacing: 0;
+        }
+
+        .lr-format-bold .lr-page-content {
+          border: 3px solid #000;
         }
 
         .lr-format-bold * {
@@ -1147,9 +1171,12 @@ export const LR_CSS = `
         }
 
         .lr-page.lr-format-ledger {
-          border-color: #7c2d12;
           font-family: Georgia, "Times New Roman", serif;
           letter-spacing: 0.05px;
+        }
+
+        .lr-format-ledger .lr-page-content {
+          border-color: #7c2d12;
         }
 
         .lr-format-ledger .lr-header {
@@ -1347,6 +1374,15 @@ export const LR_CSS = `
           margin-bottom: 4px;
           text-transform: uppercase;
           letter-spacing: 0.3px;
+        }
+
+        .lr-jurisdiction {
+          flex: none;
+          margin-bottom: 2px;
+          color: #64748b;
+          font-size: 10px;
+          font-style: italic;
+          text-align: center;
         }
 
         .lr-company-details {
@@ -2048,6 +2084,8 @@ export const LR_CSS = `
         .lr-authorized-space {
           flex: 1;
           min-height: 16px;
+          margin-right: 50px;
+          margin-top: 10px;
         }
 
         .lr-authorized strong {
@@ -2146,8 +2184,11 @@ export const LR_CSS = `
               width: 287mm;
               height: 200mm;
               margin: 0 !important;
-              border: 1px solid #111;
               box-shadow: none !important;
+            }
+
+            .lr-page-content {
+              border: 1px solid #111;
             }
 
             /* Break before every copy that has a preceding sibling — i.e. every
