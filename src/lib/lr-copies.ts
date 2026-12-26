@@ -11,6 +11,7 @@ export const LR_COPY_LABELS = {
   lorry: "LORRY COPY",
   consignee: "CONSIGNEE COPY",
   consignor: "CONSIGNOR COPY",
+  transporter: "TRANSPORTER COPY",
   file: "FILE COPY",
 } as const;
 
@@ -25,8 +26,8 @@ const ALIASES: Record<string, LrCopyKey> = {
   consignee: "consignee",
   consignor: "consignor",
   consigner: "consignor",
+  transporter: "transporter",
   file: "file",
-  transporter: "file",
   office: "file",
 };
 
@@ -50,7 +51,7 @@ export function parseCopies(raw: string | null | undefined): ParsedCopies {
   if (unknown.length > 0 || copies.length === 0) {
     return {
       ok: false,
-      message: `Unknown copy type${unknown.length > 1 ? "s" : ""}: ${unknown.join(", ") || value}. Use lorry, consignee, consignor, file or all.`,
+      message: `Unknown copy type${unknown.length > 1 ? "s" : ""}: ${unknown.join(", ") || value}. Use lorry, consignee, consignor, transporter, file or all.`,
     };
   }
   return { ok: true, copies };
@@ -68,4 +69,9 @@ export function lrPdfPath(
   if (value) params.push(`copies=${encodeURIComponent(value)}`);
   if (opts?.download) params.push("download=1");
   return params.length ? `${base}?${params.join("&")}` : base;
+}
+
+/** Public PDF URL for an unlisted LR bearer token, e.g. `/b/<token>?copy_type=transporter`. */
+export function publicLrPdfPath(token: string, copyType = "transporter"): string {
+  return `/b/${encodeURIComponent(token)}?copy_type=${encodeURIComponent(copyType)}`;
 }

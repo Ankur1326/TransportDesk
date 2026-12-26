@@ -11,6 +11,8 @@ import { ensurePartyCustomers } from "@/lib/ensure-party-customers";
 import { warmLrPdf } from "@/lib/lr-pdf-cache";
 import { pdfRenderBaseUrl } from "@/lib/pdf-cache";
 
+export const maxDuration = 60;
+
 /**
  * PUT /api/admin/consignments/update/:id
  *

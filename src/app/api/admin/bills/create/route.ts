@@ -13,6 +13,8 @@ import { syncBillStatusAfterBillSave } from "@/lib/ledger/load-ledger";
 import { isPodRequiredForBilling, lrNumbersMissingPod, podRequiredMessage } from "@/lib/bill/pod-guard";
 import { freightBillFormSchema, computeItemTotal, computeBillTotals, computeBillSummary } from "@/lib/bill/validations";
 
+export const maxDuration = 60;
+
 export async function POST(request: NextRequest) {
   const auth = await requireCompanyProfile();
   if (!auth.ok) return auth.response;

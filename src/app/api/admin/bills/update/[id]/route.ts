@@ -14,6 +14,8 @@ import { syncBillStatusAfterBillSave } from "@/lib/ledger/load-ledger";
 import { isPodRequiredForBilling, lrNumbersMissingPod, podRequiredMessage } from "@/lib/bill/pod-guard";
 import { freightBillFormSchema, computeItemTotal, computeBillTotals, computeBillSummary } from "@/lib/bill/validations"
 
+export const maxDuration = 60;
+
 function isValidObjectId(id: string) {
   return mongoose.Types.ObjectId.isValid(id);
 }

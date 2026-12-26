@@ -12,10 +12,9 @@ export const safePdfName = (value: unknown, fallback: string) =>
   String(value ?? fallback).replace(/[^\w.-]+/g, "_");
 
 /**
- * The shared tail of every `/api/admin/.../:id/pdf` route. The caller has
- * already checked auth, the id and ownership (loading `updatedAt` + `pdfCache`);
- * this part serves the stored PDF if it's current, otherwise renders it once,
- * stores it and streams it.
+ * Shared tail for PDF routes. The caller has checked access (company session or
+ * bearer token), the document id and its cache fields. This serves a current
+ * stored PDF or renders and stores one before streaming it.
  *
  * `download=1` sends an attachment instead of opening inline. If Chromium
  * can't start, redirects to the HTML sheet with a Print button instead.
@@ -32,6 +31,10 @@ export async function servePdf(
     sheetQuery: string;
     /** Download file name without ".pdf". */
     fileName: string;
+    /** Optional public sheet path for bearer-link PDFs. */
+    sheetPath?: string;
+    /** Keep public bearer URLs in the address bar instead of exposing cache URLs. */
+    redirectCached?: boolean;
   }
 ): Promise<NextResponse> {
   const download = request.nextUrl.searchParams.get("download") === "1";
@@ -46,18 +49,37 @@ export async function servePdf(
           )
         : undefined;
       const stored = freshPdfUrl(opts.doc as never, opts.variant, currentSourceUpdatedAt);
-      if (stored) return NextResponse.redirect(stored, 302);
+      if (stored) {
+        if (opts.redirectCached === false) {
+          const response = await fetch(stored, { cache: "no-store" });
+          if (!response.ok) throw new Error(`Cached PDF request failed with HTTP ${response.status}.`);
+          const pdf = Buffer.from(await response.arrayBuffer());
+          return new NextResponse(new Uint8Array(pdf), {
+            status: 200,
+            headers: {
+              "Content-Type": "application/pdf",
+              "Content-Disposition": `inline; filename="${opts.fileName}.pdf"`,
+              "Content-Length": String(pdf.length),
+              "Cache-Control": "private, no-store",
+            },
+          });
+        }
+        return NextResponse.redirect(stored, 302);
+      }
     }
 
-    // Renders once, stores the PDF and records it, so the next open is instant.
-    const pdf = await buildAndStorePdf(kind, {
+    const buildOptions = {
       id: opts.id,
       companyId: opts.companyId,
       variant: opts.variant,
       sheetQuery: opts.sheetQuery,
+      sheetPath: opts.sheetPath,
       baseUrl: pdfRenderBaseUrl(request.nextUrl.origin),
       cookieHeader: request.headers.get("cookie") ?? "",
-    });
+    };
+
+    // Renders once, stores the PDF and records it, so the next open is instant.
+    const pdf = await buildAndStorePdf(kind, buildOptions);
 
     return new NextResponse(new Uint8Array(pdf), {
       status: 200,
@@ -65,8 +87,7 @@ export async function servePdf(
         "Content-Type": "application/pdf",
         "Content-Disposition": `${download ? "attachment" : "inline"}; filename="${opts.fileName}.pdf"`,
         "Content-Length": String(pdf.length),
-        // Private + uncached: the document changes when it is edited, and the
-        // URL is only valid for the signed-in company.
+        // Do not let browsers retain a response that can change after an edit.
         "Cache-Control": "private, no-store",
       },
     });
@@ -74,12 +95,12 @@ export async function servePdf(
     if (error instanceof ChromiumUnavailableError) {
       console.error(`${kind.label} PDF: Chromium unavailable, using the HTML sheet instead.`, error.cause);
       const query = [opts.sheetQuery, "toolbar=1"].filter(Boolean).join("&");
-      return NextResponse.redirect(new URL(`${kind.sheetPath(opts.id)}?${query}`, request.url));
+      return NextResponse.redirect(new URL(`${opts.sheetPath ?? kind.sheetPath(opts.id)}?${query}`, request.url));
     }
     if (error instanceof SheetLoadError) {
       return pdfFail(error.message, error.status === 404 ? 404 : 502);
     }
-    console.error(`${kind.label} PDF: render failed`, error);
+    console.error(`${kind.label} PDF: couldn't serve the PDF`, error);
     return pdfFail("Couldn't generate the PDF. Please try again.", 500);
   }
 }

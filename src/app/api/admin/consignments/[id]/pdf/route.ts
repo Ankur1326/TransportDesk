@@ -18,10 +18,8 @@ type Ctx = { params: Promise<{ id: string }> };
 /**
  * GET /api/admin/consignments/:id/pdf[?copies=lorry,consignee,consignor,file|all][&download=1]
  *
- * Streams the LR as a real PDF so the browser's own viewer opens it — no app
- * shell, no hydration. The PDF is produced by loading the bare sheet page
- * (/admin/lr/:id) in headless Chromium with the caller's session, then stored
- * so the next open is instant (see src/lib/pdf-route.ts for the shared part).
+ * Opens the cached LR PDF when available; otherwise renders and stores it on
+ * demand so the browser's PDF viewer can display it directly.
  */
 export async function GET(request: NextRequest, { params }: Ctx) {
   const auth = await requireCompany();
