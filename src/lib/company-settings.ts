@@ -1,6 +1,11 @@
 import { DEFAULT_CHARGE_DEFINITIONS, type ChargeDefinition } from "@/lib/charges";
 
-export const LR_FORMATS = ["classic", "modern", "compact", "ledger", "executive", "minimal", "bold"] as const;
+export const LR_FORMATS = [
+  "classic",
+  "executive",
+  "minimal",
+  "structured",
+] as const;
 export type LRFormat = (typeof LR_FORMATS)[number];
 
 export interface LRFormatBackground {
@@ -164,16 +169,28 @@ export function getMissingCompanyFields(settings: CompanySettingsValues): string
 }
 
 
+type CompanySettingsInput = Omit<Partial<CompanySettingsValues>, "lrFormat"> & {
+  lrFormat?: unknown;
+};
+
 /** Saved settings merged over defaults, including nested objects older records may lack. */
-export function normalizeCompanySettings(data: Partial<CompanySettingsValues>): CompanySettingsValues {
+export function normalizeCompanySettings(data: CompanySettingsInput): CompanySettingsValues {
   return {
     ...DEFAULT_COMPANY_SETTINGS,
     ...data,
+    lrFormat:
+      LR_FORMATS.find((format) => format === data.lrFormat) ??
+      DEFAULT_COMPANY_SETTINGS.lrFormat,
     fieldVisibility: { ...DEFAULT_FIELD_VISIBILITY, ...data.fieldVisibility },
-    lrFormatBackgrounds: {
-      ...DEFAULT_COMPANY_SETTINGS.lrFormatBackgrounds,
-      ...data.lrFormatBackgrounds,
-    },
+    lrFormatBackgrounds: Object.fromEntries(
+      LR_FORMATS.map((format) => [
+        format,
+        {
+          ...DEFAULT_COMPANY_SETTINGS.lrFormatBackgrounds[format],
+          ...data.lrFormatBackgrounds?.[format],
+        },
+      ])
+    ) as Record<LRFormat, LRFormatBackground>,
     chargeDefinitions: data.chargeDefinitions ?? DEFAULT_COMPANY_SETTINGS.chargeDefinitions,
   };
 }

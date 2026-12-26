@@ -53,10 +53,10 @@ export function LrFormatGallery({ settings, onSelect, onBackgroundColor, onBackg
     <div className="space-y-3">
       <LRStyles />
       <div>
-        <h4 className="font-semibold text-slate-900">Lorry Receipt format</h4>
+        <h4 className="font-semibold text-slate-900">Bilty document formats</h4>
         <p className="mt-0.5 text-xs text-slate-500">
-          Pick a layout. Every preview below is the real bilty, drawn with your logo, address, bank details and
-          background, using a sample consignment. Open <b>Full preview</b> to see a format at full size.
+          Each format has its own print layout and uses your bilty fields. Previews use a sample consignment with
+          your company details and background. Open <b>Full preview</b> to see a format at full size.
         </p>
       </div>
 

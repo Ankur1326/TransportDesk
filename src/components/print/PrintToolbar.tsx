@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * Print bar for the bare print sheets (LR, freight bill). Only shown in the
- * no-Chromium fallback (?toolbar=1); hidden when printing. Self-styled so it
- * works on sheets that don't load the LR stylesheet.
+ * Print bar for bare print sheets (LR, freight bill). Shown when Chromium is
+ * unavailable; hidden when printing. Self-styled so it works on sheets
+ * without the LR stylesheet.
  */
 export function PrintToolbar({ title }: { title: string }) {
   return (

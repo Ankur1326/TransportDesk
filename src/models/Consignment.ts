@@ -174,6 +174,9 @@ export interface IConsignment extends Document {
     /** Stored LR PDFs by variant ("default", "all", ...). See src/lib/lr-pdf-cache.ts. */
     pdfCache?: Record<string, { url: string; publicId: string; sourceUpdatedAt: string }>;
 
+    /** Unlisted bearer token for a public LR PDF link; never returned in list responses. */
+    publicPdfToken?: string;
+
     /** Set while the LR is carried on a lorry hire contract. */
     lorryHire?: {
         lorryHireId: mongoose.Types.ObjectId;
@@ -383,6 +386,7 @@ const consignmentSchema = new Schema<IConsignment>(
         billing: { type: billingMarkerSchema, default: undefined },
 
         pdfCache: { type: Schema.Types.Mixed, default: undefined },
+        publicPdfToken: { type: String, default: undefined, select: false },
 
         lorryHire: {
             type: new Schema(
@@ -428,9 +432,11 @@ consignmentSchema.index({
 });
 
 consignmentSchema.index({ companyId: 1, "billing.billId": 1 });
+consignmentSchema.index({ publicPdfToken: 1 }, { unique: true, sparse: true });
 
 dropStaleModel("Consignment", "podStatus");
 dropStaleModel("Consignment", "billing");
+dropStaleModel("Consignment", "publicPdfToken");
 
 const ConsignmentModel: Model<IConsignment> =
     (mongoose?.models?.Consignment as Model<IConsignment>) ||

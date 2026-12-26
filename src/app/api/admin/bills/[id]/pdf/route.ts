@@ -17,9 +17,8 @@ type Ctx = { params: Promise<{ id: string }> };
 /**
  * GET /api/admin/bills/:id/pdf[?download=1]
  *
- * Streams the freight bill as a real PDF (rendered from /admin/bill/:id in
- * headless Chromium with the caller's session) and stores it so the next open
- * is instant. Same flow as the LR route — see src/lib/pdf-route.ts.
+ * Opens the cached freight-bill PDF when available; otherwise renders and
+ * stores it on demand so the browser's PDF viewer can display it directly.
  */
 export async function GET(request: NextRequest, { params }: Ctx) {
   const auth = await requireCompany();

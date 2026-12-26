@@ -54,6 +54,8 @@ export interface BuildPdfOptions {
   variant: string;
   /** Raw query string value(s) for the sheet page, without "?" ("" for none). */
   sheetQuery: string;
+  /** Optional public sheet path for bearer-link PDFs. */
+  sheetPath?: string;
   baseUrl: string;
   cookieHeader: string;
 }
@@ -74,7 +76,7 @@ export async function buildAndStorePdf(kind: PdfKind, opts: BuildPdfOptions): Pr
 
   const qs = opts.sheetQuery ? `?${opts.sheetQuery}` : "";
   const pdf = await renderPageToPdf({
-    url: `${opts.baseUrl}${kind.sheetPath(opts.id)}${qs}`,
+    url: `${opts.baseUrl}${opts.sheetPath ?? kind.sheetPath(opts.id)}${qs}`,
     cookieHeader: opts.cookieHeader,
   });
 

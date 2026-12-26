@@ -25,7 +25,7 @@ import { ShareDialog } from "@/components/bookings/ShareDialog";
 import { LrCard, LrCardSkeleton, type LrCardActions } from "@/components/bookings/LrCard";
 import { Menu, MenuItem } from "@/components/bookings/Menu";
 import {
-  deleteConsignment, getApiErrorMessage, getConsignment, getConsignmentCounts, listConsignments,
+  createPublicLrPdfLink, deleteConsignment, getApiErrorMessage, getConsignment, getConsignmentCounts, listConsignments,
   type ConsignmentCounts, type ConsignmentListItem, type ConsignmentListParams, type ConsignmentRecord,
 } from "@/lib/api/consignments";
 import {
@@ -35,15 +35,12 @@ import { getPodStatus, rollbackTarget } from "@/lib/pod-status";
 import { canTransition, type LrStatus } from "@/lib/consignment-status";
 import { downloadCsv, getStatus, summaryText } from "@/lib/lr-helpers";
 import { preparePodFile } from "@/lib/image-compress";
-import { lrPdfPath, LR_STANDARD_COPIES } from "@/lib/lr-copies";
+import { LR_STANDARD_COPIES } from "@/lib/lr-copies";
 import { openLrPdf } from "@/lib/lr-pdf-url";
 
 const PAGE_SIZES = [10, 25, 50];
 const EXPORT_PAGE = 100;
 const EXPORT_MAX_PAGES = 50;
-
-// Row click, Share and Copy link all point at the real PDF endpoint.
-const printUrl = (id: string) => lrPdfPath(id);
 
 /** Drop empty filter values so they aren't sent as `?search=`. */
 function toParams(f: Filters): ConsignmentListParams {
@@ -142,7 +139,8 @@ export default function BookingsPage() {
 
   /* ------------------------------ share / open ------------------------------ */
 
-  const absoluteLink = (r: ConsignmentListItem) => `${window.location.origin}${printUrl(r._id)}`;
+  const publicPdfLink = (r: ConsignmentListItem, copyType = "transporter") =>
+    createPublicLrPdfLink(r._id, copyType);
 
   const copyText = async (text: string, ok: string) => {
     try {
@@ -359,9 +357,29 @@ export default function BookingsPage() {
     podSubmit: (r) => setPodDialog({ row: r, mode: "submit" }),
     podRollback: setPodRollbackTarget,
     share: setShareTarget,
-    shareWhatsApp: (r) =>
-      window.open(`https://wa.me/?text=${encodeURIComponent(summaryText(r, absoluteLink(r)))}`, "_blank", "noopener"),
-    copyLink: (r) => copyText(absoluteLink(r), "Link copied."),
+    shareWhatsApp: (r) => {
+      const tab = window.open("about:blank", "_blank");
+      if (!tab) {
+        toast.error("Allow pop-ups to share this LR on WhatsApp.");
+        return;
+      }
+      tab.opener = null;
+      void publicPdfLink(r)
+        .then((link) => {
+          if (!tab.closed) {
+            tab.location.href = `https://wa.me/?text=${encodeURIComponent(summaryText(r, link))}`;
+          }
+        })
+        .catch((error) => {
+          tab.close();
+          toast.error(getApiErrorMessage(error, "Couldn't create the public LR link."));
+        });
+    },
+    copyLink: (r) => {
+      void publicPdfLink(r)
+        .then((link) => copyText(link, "Link copied."))
+        .catch((error) => toast.error(getApiErrorMessage(error, "Couldn't create the public LR link.")));
+    },
     copyDetails: (r) => copyText(summaryText(r), "Details copied."),
     viewDetails: setViewTarget,
     printCopies,

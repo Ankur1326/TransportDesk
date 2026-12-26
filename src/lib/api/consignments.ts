@@ -194,6 +194,19 @@ export async function getConsignment(id: string): Promise<ConsignmentRecord> {
   return data.data as ConsignmentRecord;
 }
 
+/** Create or reuse an unlisted public PDF URL for one LR copy type. */
+export async function createPublicLrPdfLink(id: string, copyType = "transporter"): Promise<string> {
+  const { data } = await axios.post<ApiResponse<{ url: string }>>(
+    `${BASE_URL}/${encodeURIComponent(id)}/public-link`,
+    null,
+    { params: { copy_type: copyType } }
+  );
+  if (!data.success || !data.data?.url) {
+    throw new Error(data.message || "Couldn't create a public LR link.");
+  }
+  return data.data.url;
+}
+
 /** Fetch a single consignment by its human-readable consignment number. */
 export async function getConsignmentByNumber(consignmentNumber: string): Promise<ConsignmentRecord | null> {
   try {

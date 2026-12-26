@@ -18,27 +18,6 @@ export const LR_FORMAT_META: Record<LRFormat, LRFormatMeta> = {
     tags: ["Everyday use", "Familiar"],
     swatch: ["#16213e", "#ef6711"],
   },
-  modern: {
-    name: "Modern",
-    tagline: "Company-forward, teal accents",
-    description: "A full-width company banner with a soft teal tint, clear route and party panels, and colour-coded headings.",
-    tags: ["Branding", "Clean"],
-    swatch: ["#0f766e", "#ccfbf1"],
-  },
-  compact: {
-    name: "Compact",
-    tagline: "Dense, smaller type",
-    description: "Tighter spacing and a monospaced feel so long goods descriptions and many charge lines stay on one page.",
-    tags: ["Many charges", "One page"],
-    swatch: ["#334155", "#e2e8f0"],
-  },
-  ledger: {
-    name: "Ledger",
-    tagline: "Formal serif, accounts-book look",
-    description: "A centred company heading, serif type and warm brown rules. Suits established firms and formal documents.",
-    tags: ["Formal", "Serif"],
-    swatch: ["#7c2d12", "#fef3c7"],
-  },
   executive: {
     name: "Executive",
     tagline: "Premium navy and gold",
@@ -53,11 +32,11 @@ export const LR_FORMAT_META: Record<LRFormat, LRFormatMeta> = {
     tags: ["Saves ink", "Light"],
     swatch: ["#0f172a", "#e2e8f0"],
   },
-  bold: {
-    name: "Bold",
-    tagline: "High contrast, survives photocopies",
-    description: "Heavy black rules, a yellow company band and black title bars. Stays readable on carbon copies, dot-matrix output and faint scans.",
-    tags: ["Carbon copy", "High contrast"],
-    swatch: ["#000000", "#facc15"],
+  structured: {
+    name: "Structured",
+    tagline: "A reference-inspired freight bilty",
+    description: "A distinct carrier header, bilty and route details, consignor and consignee panels, a shipment table, and separate freight and bank sections.",
+    tags: ["Ruled layout", "Clear sections"],
+    swatch: ["#17324d", "#d8e8e4"],
   },
 };

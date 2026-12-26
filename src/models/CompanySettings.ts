@@ -98,6 +98,7 @@ lorryHireTerms: { type: String, default: "", maxlength: 10000 },
 );
 
 dropStaleModel("CompanySettings", "addressLine2");
+dropStaleModel("CompanySettings", "lrFormat", LR_FORMATS);
 
 const CompanySettingsModel: Model<ICompanySettings> =
   (mongoose.models.CompanySettings as Model<ICompanySettings>) ||
