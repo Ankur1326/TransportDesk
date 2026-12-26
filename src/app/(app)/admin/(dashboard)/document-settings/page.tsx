@@ -6,7 +6,7 @@ import { ChevronRight, FileText, Receipt, Search, Truck } from "@/components/ico
 
 const DOCUMENT_SETTINGS = [
   {
-    title: "LR Settings",
+    title: "Bilty Settings",
     description: "Bilty and booking number, format, charges, and terms",
     href: "/admin/document-settings/lr",
     icon: FileText,

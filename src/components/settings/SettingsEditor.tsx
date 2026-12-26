@@ -26,7 +26,7 @@ const SETTINGS_SECTION_INFO: Record<SettingsEditorSection, { title: string; desc
     description: "Company and payment details shared across your transport documents.",
   },
   bilty: {
-    title: "LR Settings",
+    title: "Bilty Settings",
     description: "Configure the bilty (LR) number, layout, charges, and printed terms.",
   },
   invoice: {

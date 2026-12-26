@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { ArrowLeft, Loader2, Printer, RefreshCw } from "@/components/icons";
 import { Button } from "@/components/Button"
 import { computeBillingTotals } from "@/lib/calculations/billing";
@@ -78,14 +78,298 @@ function LRField({ label, value, className = "" }: { label: string; value?: Reac
 /* Single Copy                                                                */
 /* -------------------------------------------------------------------------- */
 
-
-
-export function LorryCopy({ values, copyName, company, lrFormat }: {
+type LorryCopyProps = {
   values: BillingFormValues;
-  copyName?: string;            // <- optional label printed on the sheet
+  copyName?: string;
   company: CompanySettingsValues;
   lrFormat: LRFormat;
-}) {
+};
+
+function StructuredBiltyCopy({ values, copyName, company, lrFormat }: LorryCopyProps) {
+  const totals = computeBillingTotals(values.charges, values.tax);
+  const companyName = company.companyName.trim() || "Your Company";
+  const companyAddress = getCompanyAddressLines(company);
+  const companyInfo = getCompanyDocumentInfo(company);
+  const companyPhones = companyInfo.phones(" / ");
+  const thirdPartyBillingLabel = company.thirdPartyBillingLabel.trim() || companyName;
+  const tbbAtLabel = company.tbbAtLabel.trim();
+  const background = company.lrFormatBackgrounds[lrFormat];
+  const shipmentDetails = [
+    { label: "Classification", value: text(values.shipment.classification) },
+    {
+      label: "Declared Value",
+      value: values.shipment.declaredValue ? `₹${rupees(values.shipment.declaredValue)}` : "",
+    },
+    {
+      label: "Invoice No. / Date",
+      value: [text(values.invoiceNumber), formatDate(values.invoiceDate)].filter(Boolean).join(" · "),
+    },
+    { label: "E-Way Bill No.", value: text(values.eWayBillNumber) },
+    { label: "Valid Until", value: formatDate(values.validUpTo) },
+    { label: "Volume", value: text(values.shipment.volume) },
+  ].filter(({ value }) => value);
+
+  return (
+    <div
+      className="lr-page lr-format-structured"
+      style={{ backgroundColor: background.backgroundColor }}
+    >
+      {background.backgroundImage && (
+        <div
+          className="lr-background"
+          aria-hidden="true"
+          style={{ backgroundImage: `url("${background.backgroundImage}")` }}
+        />
+      )}
+      <div className="lr-page-content structured-content">
+        <header className="structured-header">
+          <div className="structured-logo">
+            {companyInfo.logo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={companyInfo.logo} alt={`${companyName} logo`} />
+            ) : (
+              <span>{companyName.slice(0, 3).toUpperCase()}</span>
+            )}
+          </div>
+          <div className="structured-company">
+            {companyInfo.tagline && <p className="structured-tagline">{companyInfo.tagline}</p>}
+            <h1>{companyName}</h1>
+            {companyAddress.length > 0 && <p>{companyAddress.join(", ")}</p>}
+            {company.city.trim() && (
+              <p className="structured-jurisdiction">Subject to {company.city.trim()} Jurisdiction</p>
+            )}
+            {companyInfo.identifiers.length > 0 && (
+              <div className="structured-identifiers">
+                {companyInfo.identifiers.map(({ key, label, value }) => (
+                  <span key={key}><b>{label}:</b> {value}</span>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="structured-contact">
+            {companyPhones && <span>{companyPhones}</span>}
+            {companyInfo.email && <span>{companyInfo.email}</span>}
+            {companyInfo.website && <span>{companyInfo.website}</span>}
+          </div>
+        </header>
+
+        <section className="structured-meta" aria-label="Bilty details">
+          {[
+            { label: "Bilty No.", value: text(values.consignmentNumber), prominent: true },
+            { label: "LR Date", value: formatDate(values.cnsDate || values.bookingDate) },
+            { label: "Booking Date", value: formatDate(values.bookingDate) },
+            { label: "From", value: text(values.from.location) },
+            { label: "To", value: text(values.to.location) },
+            { label: "Vehicle No.", value: text(values.vehicleNumber) },
+            { label: "Transport Mode", value: text(values.vehicle.transportMode) },
+            { label: "Segment", value: text(values.segment) },
+            { label: "Load Type", value: text(values.loadType) },
+            { label: "Delivery Office", value: text(values.vehicle.deliveryBranch || values.to.branch || values.to.location) },
+            { label: "Delivery State", value: text(values.to.state) },
+            { label: "Delivery GSTIN", value: text(values.to.gstin) },
+            { label: "Risk", value: "Owner's Risk" },
+            { label: "Payment Type", value: text(values.payment.type) },
+            { label: "Payment Status", value: text(values.payment.status) },
+            { label: "GST Payable By", value: text(values.payment.billingParty) },
+          ].map(({ label, value, prominent }) => (
+            <div className={`structured-meta-cell${prominent ? " is-prominent" : ""}`} key={label}>
+              <span>{label}</span>
+              <strong>{value || "—"}</strong>
+            </div>
+          ))}
+        </section>
+
+        <section className="structured-parties" aria-label="Consignor, consignee, and insurance">
+          {[
+            { title: "Consignor", party: values.consignor },
+            { title: "Consignee", party: values.consignee },
+          ].map(({ title, party }) => (
+            <article className="structured-panel structured-party" key={title}>
+              <h2>{title}</h2>
+              <div className="structured-panel-body">
+                <strong className="structured-party-name">{text(party.name) || "—"}</strong>
+                {party.address && <span>{party.address}</span>}
+                {[text(party.city), text(party.state), text(party.pincode)].filter(Boolean).length > 0 && (
+                  <span>{[text(party.city), text(party.state), text(party.pincode)].filter(Boolean).join(", ")}</span>
+                )}
+                {party.gstin && <span><b>GSTIN:</b> {party.gstin}</span>}
+                {party.mobile && <span><b>Mobile:</b> {party.mobile}</span>}
+              </div>
+            </article>
+          ))}
+          <article className="structured-panel structured-insurance">
+            <h2>Insurance</h2>
+            <div className={`structured-panel-body${values.insurance.required ? "" : " is-uninsured"}`}>
+              {values.insurance.required ? (
+                <>
+                  <strong>{[text(values.insurance.company), text(values.from.location)].filter(Boolean).join(", ") || "Insured"}</strong>
+                  {values.insurance.riskType && <span>{values.insurance.riskType}</span>}
+                  {values.insurance.policyNumber && <span><b>Policy No.:</b> {values.insurance.policyNumber}</span>}
+                  {values.insurance.date && <span><b>Date:</b> {formatDate(values.insurance.date)}</span>}
+                  {values.insurance.amount ? <span><b>Amount:</b> ₹{rupees(values.insurance.amount)}</span> : null}
+                </>
+              ) : (
+                <strong>Insurance details is not available or not insured.</strong>
+              )}
+            </div>
+          </article>
+        </section>
+
+        <section className="structured-main">
+          <div className="structured-shipment">
+            <table className="structured-shipment-table">
+              <thead>
+                <tr>
+                  <th>Sr. No.</th>
+                  <th>Product / Material</th>
+                  <th>Packing Type</th>
+                  <th>Packages</th>
+                  <th>Actual Weight</th>
+                  <th>Charge Weight</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="structured-item-row">
+                  <td>1</td>
+                  <td>{text(values.shipment.description) || "—"}</td>
+                  <td>{text(values.shipment.packing) || "—"}</td>
+                  <td>{text(values.shipment.packages) || "—"}</td>
+                  <td>{text(values.shipment.actualWeight) || "—"}</td>
+                  <td>{text(values.shipment.chargeWeight) || "—"}</td>
+                </tr>
+              </tbody>
+            </table>
+            {shipmentDetails.length > 0 && (
+              <div className="structured-shipment-details">
+                {shipmentDetails.map(({ label, value }) => (
+                  <div className="structured-detail" key={label}>
+                    <span>{label}</span>
+                    <strong>{value}</strong>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <aside className="structured-charges">
+            {values.charges.printHidden ? (
+              <div className="structured-to-bill">Freight: To be billed</div>
+            ) : (
+              <>
+                <h2>Freight Charges</h2>
+                <div className="structured-charge-table">
+                  {totals.lineItems.map((line, index) => (
+                    <div className="structured-charge-row" key={`${line.label}-${index}`}>
+                      <span>{line.label}</span>
+                      <strong>₹{rupees(line.amount)}</strong>
+                    </div>
+                  ))}
+                  <div className="structured-charge-row is-subtotal">
+                    <span>Subtotal</span>
+                    <strong>₹{rupees(totals.subtotal)}</strong>
+                  </div>
+                  <div className="structured-charge-row">
+                    <span>GST ({totals.gstPercentage}%)</span>
+                    <strong>₹{rupees(totals.gstAmount)}</strong>
+                  </div>
+                  <div className="structured-grand-total">
+                    <strong>Total</strong>
+                    <strong>₹{rupees(totals.grandTotal)}</strong>
+                  </div>
+                </div>
+                <div className="structured-amount-words">
+                  <span>Amount in words</span>
+                  <strong>{amountToWords(totals.grandTotal)}</strong>
+                </div>
+              </>
+            )}
+            <div className="structured-basis">
+              <h2>Basis of Booking</h2>
+              <div className="structured-basis-options">
+                <span>{values.payment.type === "To Pay" ? "☑" : "☐"} To Pay</span>
+                <span>
+                  {values.payment.type === "TBB at" ? "☑" : "☐"} TBB AT{tbbAtLabel ? ` ${tbbAtLabel}` : ""}
+                </span>
+                <span>{values.payment.type === "Paid" ? "☑" : "☐"} Paid</span>
+                <span>
+                  MR No.: {text(values.payment.mrNumber) || "________"}
+                  {values.payment.mrDate ? ` · ${formatDate(values.payment.mrDate)}` : ""}
+                </span>
+              </div>
+              <div className="structured-gst-payable">
+                <strong>GST Payable By</strong>
+                <div className="structured-gst-payable-options">
+                  <span>{values.payment.billingParty === "Consignor" ? "☑" : "☐"} Consignor</span>
+                  <span>{values.payment.billingParty === "Consignee" ? "☑" : "☐"} Consignee</span>
+                  <span>
+                    {values.payment.billingParty === "Third Party" ? "☑" : "☐"} {thirdPartyBillingLabel}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </section>
+
+        <section className="structured-acknowledgement" aria-label="Acknowledgement">
+          <strong>Space for Acknowledgement</strong>
+          <span>Date: {formatDate(values.bookingDate)}</span>
+          <span>
+            Expected Delivery Date: {formatDate(values.vehicle.expectedDeliveryDate) || "_____________"}
+          </span>
+          <span>Consignor&apos;s Signature __________</span>
+          <span>Signature / Stamp __________</span>
+        </section>
+
+        <footer className="structured-footer">
+          <section className="structured-footer-panel">
+            <h2>Bank Details</h2>
+            <span>{companyName}</span>
+            {company.bankName && <span>{company.bankName}{company.bankBranch ? `, ${company.bankBranch}` : ""}</span>}
+            {company.accountHolderName && <span><b>A/c Holder:</b> {company.accountHolderName}</span>}
+            {company.accountNumber && <span><b>A/c No.:</b> {company.accountNumber}</span>}
+            {company.ifscCode && <span><b>IFSC:</b> {company.ifscCode}</span>}
+            {company.upiId && <span><b>UPI:</b> {company.upiId}</span>}
+            {company.upiQrCode && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img className="structured-bank-qr" src={company.upiQrCode} alt="UPI payment QR code" />
+            )}
+          </section>
+          <section className="structured-footer-panel">
+            <h2>Remarks</h2>
+            {values.remarks && <p>{values.remarks}</p>}
+          </section>
+          <section className="structured-footer-panel structured-signature">
+            {companyInfo.signature && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={companyInfo.signature} alt="Authorized signature" />
+            )}
+            <strong>For {companyName}</strong>
+            <span className="structured-staff-signature">Signature of Staff __________</span>
+            <span>Staff Identification No. __________</span>
+            {copyName && <span className="structured-copy-name">{copyName}</span>}
+          </section>
+        </footer>
+        <div className="structured-terms">
+          {company.lrTerms || (
+            <>
+              <span>
+                We hereby confirm that particulars of goods packed &amp; declared in invoice are same. Packing of the
+                consignment was done under the supervision. We have read the terms &amp; conditions printed on the
+                face &amp; overleaf of the consignment note.
+              </span>{" "}
+              <span>
+                Amount of GST is provisional; actual amount shall be as per received money. Freight is payable by the
+                consignor or consignee at the time of delivery.
+              </span>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DefaultLorryCopy({ values, copyName, company, lrFormat }: LorryCopyProps) {
   const totals = computeBillingTotals(values.charges, values.tax);
   const segment = String(values.segment);
   const companyName = company.companyName.trim() || "Your Company";
@@ -493,6 +777,15 @@ export function LorryCopy({ values, copyName, company, lrFormat }: {
   );
 }
 
+const LR_FORMAT_RENDERERS: Partial<Record<LRFormat, ComponentType<LorryCopyProps>>> = {
+  structured: StructuredBiltyCopy,
+};
+
+export function LorryCopy(props: LorryCopyProps) {
+  const Renderer = LR_FORMAT_RENDERERS[props.lrFormat] ?? DefaultLorryCopy;
+  return <Renderer {...props} />;
+}
+
 /* -------------------------------------------------------------------------- */
 /* PRINT PREVIEW                                                              */
 /* -------------------------------------------------------------------------- */
@@ -756,86 +1049,6 @@ export const LR_CSS = `
           z-index: 1;
         }
 
-        .lr-page.lr-format-modern {
-          font-family: Arial, Helvetica, sans-serif;
-        }
-
-        .lr-format-modern .lr-page-content {
-          border-color: #0f766e;
-        }
-
-        .lr-format-modern .lr-header {
-          grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-        }
-
-        .lr-format-modern .lr-company-section {
-          grid-column: 1 / -1;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 10px;
-          border-bottom: 1px solid #0f766e;
-          background: rgba(204, 251, 241, 0.55);
-        }
-
-        .lr-format-modern .lr-company-top {
-          align-items: center;
-          margin-bottom: 0;
-        }
-
-        .lr-format-modern .lr-logo {
-          width: 54px;
-          height: 54px;
-          min-width: 54px;
-        }
-
-        .lr-format-modern .lr-registration {
-          width: auto;
-          margin: 0;
-          padding: 0;
-        }
-
-        .lr-format-modern .lr-route-section {
-          border-right: 1px solid #111;
-        }
-
-        .lr-format-modern .lr-segment-section {
-          border-right: 0;
-        }
-
-        .lr-format-modern .lr-segment-options {
-          flex-wrap: wrap;
-          gap: 3px;
-        }
-
-        .lr-format-modern .lr-content {
-          grid-template-columns: 70% 30%;
-        }
-
-        .lr-format-modern .lr-company-name,
-        .lr-format-modern .lr-party-name,
-        .lr-format-modern .lr-segment-info b,
-        .lr-format-modern .lr-charge-row > *:last-child,
-        .lr-format-modern .lr-amount-words > div:last-child,
-        .lr-format-modern .lr-authorized strong {
-          color: #0f766e;
-        }
-
-        .lr-format-modern .lr-segment-title,
-        .lr-format-modern .lr-route-title,
-        .lr-format-modern .lr-vertical-title,
-        .lr-format-modern .lr-charge-header {
-          background-color: #0f766e;
-        }
-
-        .lr-format-modern .lr-grand-total {
-          background: #0f766e;
-        }
-
-        .lr-format-modern .lr-copy-name {
-          color: #0f766e;
-        }
-
         /* ---------------------------------------------------------------- */
         /* EXECUTIVE — navy band, gold accents                               */
         /* ---------------------------------------------------------------- */
@@ -1041,296 +1254,478 @@ export const LR_CSS = `
         }
 
         /* ---------------------------------------------------------------- */
-        /* BOLD — black rules, yellow band, copier-proof                     */
+        /* STRUCTURED — reference-inspired, independent bilty template      */
         /* ---------------------------------------------------------------- */
-        .lr-page.lr-format-bold {
-          color: #000;
+
+        .lr-page.lr-format-structured {
+          color: #202b38;
           font-family: Arial, Helvetica, sans-serif;
-          font-weight: 600;
+          font-size: 10.5px;
           letter-spacing: 0;
         }
 
-        .lr-format-bold .lr-page-content {
-          border: 3px solid #000;
+        .lr-format-structured .structured-content {
+          gap: 6px;
+          padding: 7px;
+          border: 1.5px solid #8794a2;
         }
 
-        .lr-format-bold * {
-          border-color: #000 !important;
-        }
-
-        .lr-format-bold .lr-header {
-          grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-        }
-
-        .lr-format-bold .lr-company-section {
-          grid-column: 1 / -1;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 12px;
-          padding: 7px 12px;
-          border-right: 0;
-          border-bottom: 3px solid #000;
-          background: #facc15;
-          color: #000;
-        }
-
-        .lr-format-bold .lr-company-top {
-          align-items: center;
-          margin-bottom: 0;
-        }
-
-        .lr-format-bold .lr-logo {
-          width: 56px;
-          height: 56px;
-          min-width: 56px;
-          background: #fff;
-          border: 2px solid #000;
-          color: #000;
-        }
-
-        .lr-format-bold .lr-company-name {
-          color: #000;
-          font-size: 25px;
-          font-weight: 900;
-          letter-spacing: 0.4px;
-        }
-
-        .lr-format-bold .lr-registration {
-          width: auto;
-          margin: 0;
-          padding: 0;
-          font-weight: 800;
-        }
-
-        .lr-format-bold .lr-registration,
-        .lr-format-bold .lr-registration * {
-          color: #000;
-        }
-
-        .lr-format-bold .lr-route-title {
-          background: #000;
-          color: #fff;
-        }
-
-        .lr-format-bold .lr-segment-section {
-          border-right: 0;
-        }
-
-        .lr-format-bold .lr-segment-title,
-        .lr-format-bold .lr-vertical-title,
-        .lr-format-bold .lr-charge-header,
-        .lr-format-bold .lr-ack-banner {
-          background: #000;
-          color: #fff;
-        }
-
-        .lr-format-bold .lr-label {
-          color: #111;
-          font-weight: 800;
-        }
-
-        .lr-format-bold .lr-party-name {
-          color: #000;
-          font-size: 18px;
-          font-weight: 900;
-        }
-
-        .lr-format-bold .lr-route-value,
-        .lr-format-bold .lr-charge-row > *:last-child,
-        .lr-format-bold .lr-subtotal strong {
-          color: #000;
-        }
-
-        .lr-format-bold .lr-cns-number {
-          color: #000;
-          font-size: 24px;
-        }
-
-        .lr-format-bold .lr-copy-name {
-          color: #000;
-        }
-
-        .lr-format-bold .lr-segment-options .active {
-          padding: 0 6px;
-          border-radius: 2px;
-          background: #000;
-          color: #facc15;
-          text-decoration: none;
-        }
-
-        .lr-format-bold .lr-subtotal {
-          background: #fef9c3;
-        }
-
-        .lr-format-bold .lr-grand-total {
-          background: #facc15;
-          border-top: 3px solid #000;
-          color: #000;
-          font-size: 16px;
-          font-weight: 900;
-        }
-
-        .lr-page.lr-format-ledger {
-          font-family: Georgia, "Times New Roman", serif;
-          letter-spacing: 0.05px;
-        }
-
-        .lr-format-ledger .lr-page-content {
-          border-color: #7c2d12;
-        }
-
-        .lr-format-ledger .lr-header {
-          grid-template-columns: 60% 40%;
-        }
-
-        .lr-format-ledger .lr-company-section {
-          grid-column: 1 / -1;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 12px;
-          padding: 4px 10px;
-          text-align: center;
-          border-bottom: 1px double #7c2d12;
-        }
-
-        .lr-format-ledger .lr-company-top {
-          align-items: center;
-          justify-content: center;
-          margin: 0;
-        }
-
-        .lr-format-ledger .lr-logo {
-          width: 48px;
-          height: 48px;
-          min-width: 48px;
-        }
-
-        .lr-format-ledger .lr-company-name {
-          color: #7c2d12;
-          font-family: Georgia, "Times New Roman", serif;
-          font-size: 18px;
-          letter-spacing: 0.25px;
-        }
-
-        .lr-format-ledger .lr-registration {
-          width: auto;
-          margin: 0;
-          padding: 0;
-          color: #7c2d12;
-        }
-
-        .lr-format-ledger .lr-route-section {
-          border-right: 1px solid #7c2d12;
-        }
-
-        .lr-format-ledger .lr-route-title,
-        .lr-format-ledger .lr-segment-title,
-        .lr-format-ledger .lr-vertical-title,
-        .lr-format-ledger .lr-charge-header {
-          background-color: #7c2d12;
-          color: #fff;
-        }
-
-        .lr-format-ledger .lr-content {
-          grid-template-columns: 64% 36%;
-        }
-
-        .lr-format-ledger .lr-parties {
-          min-height: 1.7in;
-        }
-
-        .lr-format-ledger .lr-party {
+        .structured-header {
           display: grid;
-          grid-template-columns: 24px minmax(0, 1fr);
+          grid-template-columns: 13% minmax(0, 1fr) 25%;
+          align-items: center;
+          gap: 8px;
+          min-height: 70px;
+          padding: 2px 5px 6px;
+          border-bottom: 1px solid #9aa5b1;
         }
 
-        .lr-format-ledger .lr-party .lr-ack-banner {
+        .structured-logo {
           display: flex;
+          width: 100%;
+          height: 64px;
           align-items: center;
           justify-content: center;
-          writing-mode: vertical-rl;
-          transform: rotate(180deg);
-          padding: 3px 2px;
+          overflow: hidden;
         }
 
-        .lr-format-ledger .lr-party-content {
-          padding: 5px 7px;
+        .structured-logo img {
+          max-width: 100%;
+          max-height: 100%;
+          object-fit: contain;
         }
 
-        .lr-format-ledger .lr-segment-options .active {
-          color: #7c2d12;
+        .structured-logo span {
+          color: #17324d;
+          font-size: 18px;
+          font-weight: 800;
         }
 
-        .lr-format-ledger .lr-grand-total {
-          background: #7c2d12;
+        .structured-company {
+          min-width: 0;
+          text-align: center;
         }
 
-        .lr-format-ledger .lr-company-name,
-        .lr-format-ledger .lr-party-name,
-        .lr-format-ledger .lr-cns-number,
-        .lr-format-ledger .lr-vehicle-number,
-        .lr-format-ledger .lr-charge-row > *:last-child,
-        .lr-format-ledger .lr-amount-words > div:last-child,
-        .lr-format-ledger .lr-authorized strong {
-          color: #7c2d12;
+        .structured-company h1 {
+          margin: 0;
+          color: #17283b;
+          font-size: 19px;
+          font-weight: 800;
+          line-height: 1.1;
         }
 
-        .lr-format-ledger .lr-copy-name {
-          color: #7c2d12;
-          font-family: Arial, Helvetica, sans-serif;
-        }
-
-        .lr-page.lr-format-compact {
-          font-size: 11px;
-          line-height: 1.12;
-          letter-spacing: 0;
-        }
-
-        .lr-format-compact .lr-header {
-          grid-template-columns: 35% 40% 25%;
-        }
-
-        .lr-format-compact .lr-company-section {
-          padding: 3px 4px;
-        }
-
-        .lr-format-compact .lr-company-name {
-          font-size: 16px;
-        }
-
-        .lr-format-compact .lr-parties {
-          min-height: 1.55in;
-        }
-
-        .lr-format-compact .lr-party-name {
-          font-size: 14px;
-          margin-bottom: 1px;
-        }
-
-        .lr-format-compact .lr-party-address {
-          font-size: 12px;
+        .structured-company p {
+          margin: 2px 0 0;
+          font-size: 9px;
           line-height: 1.2;
         }
 
-        .lr-format-compact .lr-party-detail,
-        .lr-format-compact .lr-charges {
-          font-size: 10.5px;
-        }
-
-        .lr-format-compact .lr-label {
+        .structured-company .structured-tagline {
+          color: #087e75;
           font-size: 8px;
-          margin-bottom: 1px;
+          font-weight: 700;
         }
 
-        .lr-format-compact .lr-charge-row {
-          min-height: 16px;
+        .structured-company .structured-jurisdiction {
+          color: #64748b;
+          font-size: 8px;
+          font-style: italic;
         }
 
-        .lr-format-compact .lr-grand-total {
-          min-height: 24px;
-          font-size: 12px;
+        .structured-identifiers {
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: 1px 9px;
+          margin-top: 3px;
+          color: #24384c;
+          font-size: 8px;
+          line-height: 1.15;
+        }
+
+        .structured-contact {
+          display: flex;
+          min-width: 0;
+          flex-direction: column;
+          align-items: flex-end;
+          gap: 3px;
+          overflow-wrap: anywhere;
+          font-size: 9px;
+          font-weight: 600;
+          text-align: right;
+        }
+
+        .structured-meta {
+          display: grid;
+          grid-template-columns: repeat(8, minmax(0, 1fr));
+          border-top: 1px solid #9aa5b1;
+          border-left: 1px solid #c6cdd4;
+        }
+
+        .structured-meta-cell {
+          display: flex;
+          min-width: 0;
+          min-height: 35px;
+          flex-direction: column;
+          justify-content: center;
+          gap: 2px;
+          padding: 4px 6px;
+          border-right: 1px solid #c6cdd4;
+          border-bottom: 1px solid #c6cdd4;
+          overflow-wrap: anywhere;
+        }
+
+        .structured-meta-cell span,
+        .structured-detail span,
+        .structured-amount-words span {
+          color: #5d6874;
+          font-size: 8px;
+          font-weight: 700;
+          text-transform: uppercase;
+        }
+
+        .structured-meta-cell strong {
+          color: #17283b;
+          font-size: 10px;
+          font-weight: 700;
+        }
+
+        .structured-meta-cell.is-prominent strong {
+          color: #087e75;
+          font-size: 13px;
+        }
+
+        .structured-parties {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(150px, 0.82fr);
+          gap: 6px;
+        }
+
+        .structured-panel {
+          min-width: 0;
+          border: 1px solid #aeb8c2;
+        }
+
+        .structured-panel h2,
+        .structured-charges h2,
+        .structured-footer-panel h2 {
+          margin: 0;
+          padding: 4px 7px;
+          border-bottom: 1px solid #aeb8c2;
+          background: #edf1f4;
+          color: #17324d;
+          font-size: 9px;
+          font-weight: 800;
+          letter-spacing: 0.4px;
+          text-transform: uppercase;
+        }
+
+        .structured-panel-body {
+          display: flex;
+          min-height: 76px;
+          flex-direction: column;
+          gap: 2px;
+          padding: 5px 7px;
+          overflow-wrap: anywhere;
+          font-size: 9px;
+        }
+
+        .structured-party-name,
+        .structured-panel-body > strong {
+          color: #17283b;
+          font-size: 11px;
+        }
+
+        .structured-insurance .structured-panel-body.is-uninsured {
+          align-items: center;
+          justify-content: center;
+          text-align: center;
+        }
+
+        .structured-insurance .structured-panel-body.is-uninsured strong {
+          font-size: 10px;
+        }
+
+        .structured-main {
+          display: grid;
+          grid-template-columns: minmax(0, 1.9fr) minmax(0, 0.9fr);
+          flex: 1;
+          min-height: 0;
+          border: 1px solid #aeb8c2;
+        }
+
+        .structured-shipment {
+          display: flex;
+          min-width: 0;
+          flex-direction: column;
+        }
+
+        .structured-shipment-table {
+          width: 100%;
+          flex: 1;
+          border-collapse: collapse;
+          table-layout: fixed;
+        }
+
+        .structured-shipment-table th,
+        .structured-shipment-table td {
+          padding: 4px 5px;
+          border-right: 1px solid #aeb8c2;
+          border-bottom: 1px solid #aeb8c2;
+          overflow-wrap: anywhere;
+          text-align: center;
+          vertical-align: top;
+        }
+
+        .structured-shipment-table th {
+          background: #edf1f4;
+          color: #17324d;
+          font-size: 8px;
+          font-weight: 800;
+        }
+
+        .structured-shipment-table th:nth-child(1) { width: 7%; }
+        .structured-shipment-table th:nth-child(2) { width: 33%; }
+        .structured-shipment-table th:nth-child(3) { width: 15%; }
+        .structured-shipment-table th:nth-child(4) { width: 12%; }
+        .structured-shipment-table th:nth-child(5),
+        .structured-shipment-table th:nth-child(6) { width: 16.5%; }
+
+        .structured-shipment-table td:nth-child(2) {
+          color: #17283b;
+          font-weight: 700;
+          text-align: left;
+        }
+
+        .structured-item-row {
+          height: 1.45in;
+        }
+
+        .structured-shipment-details {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          border-top: 1px solid #aeb8c2;
+        }
+
+        .structured-detail {
+          display: flex;
+          min-width: 0;
+          min-height: 30px;
+          flex-direction: column;
+          justify-content: center;
+          gap: 2px;
+          padding: 4px 6px;
+          border-right: 1px solid #d2d8de;
+          border-bottom: 1px solid #d2d8de;
+          overflow-wrap: anywhere;
+          font-size: 9px;
+        }
+
+        .structured-detail strong {
+          color: #24384c;
+          font-size: 9px;
+        }
+
+        .structured-charges {
+          display: flex;
+          min-width: 0;
+          flex-direction: column;
+          border-left: 1px solid #aeb8c2;
+        }
+
+        .structured-charges h2 {
+          border-color: #17324d;
+          background: #17324d;
+          color: #fff;
+        }
+
+        .structured-charge-table {
+          flex: 1;
+        }
+
+        .structured-charge-row {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto;
+          gap: 5px;
+          padding: 4px 6px;
+          border-bottom: 1px solid #d2d8de;
+          font-size: 9px;
+        }
+
+        .structured-charge-row strong {
+          color: #24384c;
+          text-align: right;
+        }
+
+        .structured-charge-row.is-subtotal {
+          background: #f4f6f8;
+          font-weight: 700;
+        }
+
+        .structured-grand-total {
+          display: flex;
+          justify-content: space-between;
+          gap: 5px;
+          padding: 7px 8px;
+          background: #17324d;
+          color: #fff;
+          font-size: 11px;
+        }
+
+        .structured-amount-words {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+          padding: 6px;
+          border-bottom: 1px solid #d2d8de;
+        }
+
+        .structured-amount-words strong {
+          color: #24384c;
+          font-size: 9px;
+          line-height: 1.3;
+        }
+
+        .structured-to-bill {
+          display: flex;
+          flex: 1;
+          align-items: center;
+          justify-content: center;
+          padding: 12px;
+          color: #17324d;
+          font-size: 14px;
+          font-weight: 700;
+          text-align: center;
+        }
+
+        .structured-basis {
+          padding: 5px 6px;
+          border-top: 1px solid #aeb8c2;
+        }
+
+        .structured-basis h2 {
+          margin: 0 0 4px;
+          color: #17324d;
+          font-size: 8px;
+          font-weight: 800;
+          text-transform: uppercase;
+        }
+
+        .structured-basis-options {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 3px 5px;
+          font-size: 8px;
+          overflow-wrap: anywhere;
+        }
+
+        .structured-gst-payable {
+          margin-top: 5px;
+          padding-top: 4px;
+          border-top: 1px solid #d2d8de;
+        }
+
+        .structured-gst-payable > strong {
+          color: #5d6874;
+          font-size: 8px;
+          text-transform: uppercase;
+        }
+
+        .structured-gst-payable-options {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 3px 6px;
+          margin-top: 3px;
+          font-size: 8px;
+          overflow-wrap: anywhere;
+        }
+
+        .structured-acknowledgement {
+          display: grid;
+          grid-template-columns: 1.1fr 0.7fr 1.15fr 1.1fr 1fr;
+          align-items: center;
+          gap: 5px;
+          min-height: 28px;
+          padding: 4px 6px;
+          border: 1px solid #aeb8c2;
+          color: #24384c;
+          font-size: 8px;
+          overflow-wrap: anywhere;
+        }
+
+        .structured-acknowledgement strong {
+          color: #17324d;
+          text-transform: uppercase;
+        }
+
+        .structured-footer {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 0.85fr);
+          min-height: 68px;
+          border: 1px solid #aeb8c2;
+        }
+
+        .structured-footer-panel {
+          display: flex;
+          min-width: 0;
+          flex-direction: column;
+          gap: 2px;
+          padding: 4px 7px;
+          border-right: 1px solid #c6cdd4;
+          overflow-wrap: anywhere;
+          font-size: 9px;
+        }
+
+        .structured-footer-panel h2 {
+          margin: 0 0 2px;
+          padding: 0;
+          border: 0;
+          background: transparent;
+        }
+
+        .structured-footer-panel p {
+          margin: 0;
+        }
+
+        .structured-bank-qr {
+          width: 34px;
+          height: 34px;
+          object-fit: contain;
+        }
+
+        .structured-signature {
+          align-items: center;
+          justify-content: flex-end;
+          border-right: 0;
+          text-align: center;
+        }
+
+        .structured-signature img {
+          max-width: 120px;
+          max-height: 30px;
+          object-fit: contain;
+        }
+
+        .structured-signature strong {
+          color: #17324d;
+        }
+
+        .structured-staff-signature {
+          margin-top: 3px;
+        }
+
+        .structured-copy-name {
+          color: #087e75;
+          font-size: 8px;
+          font-weight: 800;
+        }
+
+        .structured-terms {
+          padding: 3px 5px 0;
+          border-top: 1px solid #d2d8de;
+          color: #52606d;
+          font-size: 8px;
+          line-height: 1.25;
         }
 
         /* ============================================================= */
