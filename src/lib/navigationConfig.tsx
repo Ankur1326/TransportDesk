@@ -1,6 +1,7 @@
 import React from "react";
 import {
   LuFilePlus2,
+  FileText,
   LuLayoutDashboard,
   LuReceiptText,
   LuSettings,
@@ -179,9 +180,15 @@ export const NAVIGATION_CONFIG: Record<string, NavigationConfig> = {
         items: [
           {
             id: "company-settings",
-            title: "Company Settings",
+            title: "Common Settings",
             icon: <LuSettings className="h-[18px] w-[18px]" />,
             route: "/admin/settings",
+          },
+          {
+            id: "document-settings",
+            title: "Document Settings",
+            icon: <FileText className="h-[18px] w-[18px]" />,
+            route: "/admin/document-settings",
           },
         ],
       },
