@@ -350,20 +350,6 @@ export function SettingsEditor({ section }: { section: SettingsEditorSection }) 
 
   return (
     <div className="w-full space-y-4 pb-8">
-      <header>
-        {section !== "common" && (
-          <Link
-            href="/admin/document-settings"
-            className="mb-3 inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 hover:underline"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            All document settings
-          </Link>
-        )}
-        <h1 className="text-2xl font-bold text-slate-950">{sectionInfo.title}</h1>
-        <p className="mt-1 text-sm text-slate-600">{sectionInfo.description}</p>
-      </header>
-
       {isLoading ? (
         <div className="flex min-h-40 items-center justify-center rounded-xl border border-slate-200 bg-white text-sm text-slate-500">
           <Loader2 className="mr-2 h-5 w-5 animate-spin" aria-hidden="true" />
@@ -378,6 +364,16 @@ export function SettingsEditor({ section }: { section: SettingsEditorSection }) 
         >
           <div className="sticky top-0 z-40 -mx-3 border-y border-slate-200 bg-white/95 px-3 py-2 shadow-sm backdrop-blur dark:border-brand-800 dark:bg-brand-950/95">
             <div className="flex flex-wrap items-center justify-between gap-3">
+              {section !== "common" && (
+                <Link
+                  href="/admin/document-settings"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 hover:underline"
+                >
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                  All document settings
+                </Link>
+              )}
+
               <div aria-live="polite" className="text-xs">
                 {errorMessage && <p className="font-medium text-red-700">{errorMessage}</p>}
                 {savedMessage && (
@@ -387,6 +383,7 @@ export function SettingsEditor({ section }: { section: SettingsEditorSection }) 
                   </p>
                 )}
               </div>
+
               <Button type="submit" isLoading={isSaving} size="sm">
                 <Save className="h-4 w-4" aria-hidden="true" />
                 Save changes
@@ -395,251 +392,251 @@ export function SettingsEditor({ section }: { section: SettingsEditorSection }) 
           </div>
 
           {section === "bilty" && (
-          <SettingsSection
-            id="bilty-settings"
-            title="Bilty / Booking"
-            description="Settings used when creating and printing a bilty (LR)."
-          >
-            <div className="max-w-xl">
-              <Field
-                label="Bilty starting number"
-                required
-                helper="The first new bilty uses this number. New bilties continue from the highest number already used."
-              >
-                <input
-                  className={`${inputClassName} h-10`}
-                  type="number"
-                  min={1}
-                  max={999999999999}
-                  step={1}
-                  value={settings.consignmentStartNumber}
+            <SettingsSection
+              id="bilty-settings"
+              title="Bilty / Booking"
+              description="Settings used when creating and printing a bilty (LR)."
+            >
+              <div className="max-w-xl">
+                <Field
+                  label="Bilty starting number"
                   required
-                  onChange={(event) => updateValue("consignmentStartNumber", Number(event.target.value))}
+                  helper="The first new bilty uses this number. New bilties continue from the highest number already used."
+                >
+                  <input
+                    className={`${inputClassName} h-10`}
+                    type="number"
+                    min={1}
+                    max={999999999999}
+                    step={1}
+                    value={settings.consignmentStartNumber}
+                    required
+                    onChange={(event) => updateValue("consignmentStartNumber", Number(event.target.value))}
+                  />
+                </Field>
+              </div>
+
+              <div className="grid gap-3 md:grid-cols-2">
+                <div>
+                  <Input
+                    label="Third-party GST label"
+                    value={settings.thirdPartyBillingLabel}
+                    maxLength={160}
+                    placeholder={settings.companyName.trim() || "Company name"}
+                    onChange={(event) => updateText("thirdPartyBillingLabel", event.target.value)}
+                  />
+                  <p className="mt-1 text-xs text-slate-500">
+                    Leave blank to use your company name on the printed GST section.
+                  </p>
+                </div>
+                <div>
+                  <Input
+                    label="TBB AT label"
+                    value={settings.tbbAtLabel}
+                    maxLength={80}
+                    placeholder="Optional billing location or name"
+                    onChange={(event) => updateText("tbbAtLabel", event.target.value)}
+                  />
+                  <p className="mt-1 text-xs text-slate-500">
+                    Printed after “TBB AT” on the LR.
+                  </p>
+                </div>
+              </div>
+
+              <ChargeSettingsSection
+                target="bilty"
+                charges={settings.chargeDefinitions}
+                onAdd={() => addCharge("bilty")}
+                onUpdate={updateCharge}
+                onToggle={(id, included) => toggleCharge("bilty", id, included)}
+                onRemove={removeCharge}
+              />
+
+              <LrFormatGallery
+                settings={settings}
+                onSelect={(format) => updateValue("lrFormat", format)}
+                onBackgroundColor={updateLRBackgroundColor}
+                onBackgroundImage={(format, event) => void handleLRBackgroundChange(format, event)}
+                onRemoveBackgroundImage={(format) => {
+                  setSettings((current) => ({
+                    ...current,
+                    lrFormatBackgrounds: {
+                      ...current.lrFormatBackgrounds,
+                      [format]: { ...current.lrFormatBackgrounds[format], backgroundImage: "" },
+                    },
+                  }));
+                  setSavedMessage("");
+                }}
+              />
+
+              <Field label="Default LR terms and conditions">
+                <textarea
+                  className={`${inputClassName} min-h-24 py-2`}
+                  rows={3}
+                  maxLength={10000}
+                  value={settings.lrTerms}
+                  onChange={(event) => updateText("lrTerms", event.target.value)}
                 />
               </Field>
-            </div>
-
-            <div className="grid gap-3 md:grid-cols-2">
-              <div>
-                <Input
-                  label="Third-party GST label"
-                  value={settings.thirdPartyBillingLabel}
-                  maxLength={160}
-                  placeholder={settings.companyName.trim() || "Company name"}
-                  onChange={(event) => updateText("thirdPartyBillingLabel", event.target.value)}
-                />
-                <p className="mt-1 text-xs text-slate-500">
-                  Leave blank to use your company name on the printed GST section.
-                </p>
-              </div>
-              <div>
-                <Input
-                  label="TBB AT label"
-                  value={settings.tbbAtLabel}
-                  maxLength={80}
-                  placeholder="Optional billing location or name"
-                  onChange={(event) => updateText("tbbAtLabel", event.target.value)}
-                />
-                <p className="mt-1 text-xs text-slate-500">
-                  Printed after “TBB AT” on the LR.
-                </p>
-              </div>
-            </div>
-
-            <ChargeSettingsSection
-              target="bilty"
-              charges={settings.chargeDefinitions}
-              onAdd={() => addCharge("bilty")}
-              onUpdate={updateCharge}
-              onToggle={(id, included) => toggleCharge("bilty", id, included)}
-              onRemove={removeCharge}
-            />
-
-            <LrFormatGallery
-              settings={settings}
-              onSelect={(format) => updateValue("lrFormat", format)}
-              onBackgroundColor={updateLRBackgroundColor}
-              onBackgroundImage={(format, event) => void handleLRBackgroundChange(format, event)}
-              onRemoveBackgroundImage={(format) => {
-                setSettings((current) => ({
-                  ...current,
-                  lrFormatBackgrounds: {
-                    ...current.lrFormatBackgrounds,
-                    [format]: { ...current.lrFormatBackgrounds[format], backgroundImage: "" },
-                  },
-                }));
-                setSavedMessage("");
-              }}
-            />
-
-            <Field label="Default LR terms and conditions">
-              <textarea
-                className={`${inputClassName} min-h-24 py-2`}
-                rows={3}
-                maxLength={10000}
-                value={settings.lrTerms}
-                onChange={(event) => updateText("lrTerms", event.target.value)}
-              />
-            </Field>
-          </SettingsSection>
+            </SettingsSection>
           )}
 
           {section === "invoice" && (
-          <SettingsSection
-            id="invoice-settings"
-            title="Invoice / Bills"
-            description="Set the default terms, charge options, and billing rules for freight bills."
-          >
-            <ChargeSettingsSection
-              target="bill"
-              charges={settings.chargeDefinitions}
-              onAdd={() => addCharge("bill")}
-              onUpdate={updateCharge}
-              onToggle={(id, included) => toggleCharge("bill", id, included)}
-              onRemove={removeCharge}
-            />
-
-            <Field label="Default invoice terms and conditions">
-              <textarea
-                className={`${inputClassName} min-h-24 py-2`}
-                rows={3}
-                maxLength={10000}
-                value={settings.invoiceTerms}
-                onChange={(event) => updateText("invoiceTerms", event.target.value)}
+            <SettingsSection
+              id="invoice-settings"
+              title="Invoice / Bills"
+              description="Set the default terms, charge options, and billing rules for freight bills."
+            >
+              <ChargeSettingsSection
+                target="bill"
+                charges={settings.chargeDefinitions}
+                onAdd={() => addCharge("bill")}
+                onUpdate={updateCharge}
+                onToggle={(id, included) => toggleCharge("bill", id, included)}
+                onRemove={removeCharge}
               />
-            </Field>
 
-            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3">
-              <input
-                type="checkbox"
-                className="mt-0.5 h-4 w-4 accent-brand-700"
-                checked={settings.requirePodBeforeBilling}
-                onChange={(event) => updateValue("requirePodBeforeBilling", event.target.checked)}
-              />
-              <span>
-                <span className="block text-sm font-semibold text-slate-900">Require POD before billing</span>
-                <span className="block text-xs text-slate-500">
-                  When on, an LR can&apos;t be added to a bill until its POD is marked Received or Submitted.
-                  When off, billing an LR without a POD only shows a warning.
+              <Field label="Default invoice terms and conditions">
+                <textarea
+                  className={`${inputClassName} min-h-24 py-2`}
+                  rows={3}
+                  maxLength={10000}
+                  value={settings.invoiceTerms}
+                  onChange={(event) => updateText("invoiceTerms", event.target.value)}
+                />
+              </Field>
+
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3">
+                <input
+                  type="checkbox"
+                  className="mt-0.5 h-4 w-4 accent-brand-700"
+                  checked={settings.requirePodBeforeBilling}
+                  onChange={(event) => updateValue("requirePodBeforeBilling", event.target.checked)}
+                />
+                <span>
+                  <span className="block text-sm font-semibold text-slate-900">Require POD before billing</span>
+                  <span className="block text-xs text-slate-500">
+                    When on, an LR can&apos;t be added to a bill until its POD is marked Received or Submitted.
+                    When off, billing an LR without a POD only shows a warning.
+                  </span>
                 </span>
-              </span>
-            </label>
-          </SettingsSection>
+              </label>
+            </SettingsSection>
           )}
 
           {section === "lhc" && (
-          <SettingsSection
-            id="lhc-settings"
-            title="LHC (Lorry Hire Contract)"
-            description="Set the starting contract number and default terms for lorry hire contracts."
-          >
-            <div className="max-w-xl space-y-4">
-              <Field
-                label="LHC starting number"
-                required
-                helper="The first contract is numbered LHC/<this number>. New contracts continue from the highest number already used."
-              >
-                <input
-                  className={`${inputClassName} h-10`}
-                  type="number"
-                  min={1}
-                  max={999999999999}
-                  step={1}
-                  value={settings.lorryHireStartNumber}
+            <SettingsSection
+              id="lhc-settings"
+              title="LHC (Lorry Hire Contract)"
+              description="Set the starting contract number and default terms for lorry hire contracts."
+            >
+              <div className="max-w-xl space-y-4">
+                <Field
+                  label="LHC starting number"
                   required
-                  onChange={(event) => updateValue("lorryHireStartNumber", Number(event.target.value))}
-                />
-              </Field>
-              <Field label="Default LHC terms and conditions">
-                <textarea
-                  className={`${inputClassName} min-h-24 py-2`}
-                  rows={3}
-                  maxLength={10000}
-                  value={settings.lorryHireTerms}
-                  onChange={(event) => updateText("lorryHireTerms", event.target.value)}
-                />
-              </Field>
-            </div>
-          </SettingsSection>
+                  helper="The first contract is numbered LHC/<this number>. New contracts continue from the highest number already used."
+                >
+                  <input
+                    className={`${inputClassName} h-10`}
+                    type="number"
+                    min={1}
+                    max={999999999999}
+                    step={1}
+                    value={settings.lorryHireStartNumber}
+                    required
+                    onChange={(event) => updateValue("lorryHireStartNumber", Number(event.target.value))}
+                  />
+                </Field>
+                <Field label="Default LHC terms and conditions">
+                  <textarea
+                    className={`${inputClassName} min-h-24 py-2`}
+                    rows={3}
+                    maxLength={10000}
+                    value={settings.lorryHireTerms}
+                    onChange={(event) => updateText("lorryHireTerms", event.target.value)}
+                  />
+                </Field>
+              </div>
+            </SettingsSection>
           )}
 
           {section === "common" && (
-          <SettingsSection
-            id="common-settings"
-            title="Common Settings"
-            description="Company details, payment information, and options shared across documents."
-          >
-            <CompanyAccountTab
-              settings={settings}
-              onText={updateText}
-              onVisibility={updateVisibility}
-              onImage={(field, event) => void handleImageChange(field, event)}
-            />
-
-            <section className="space-y-4 rounded-xl border border-slate-200 p-4">
-              <header>
-                <h3 className="font-semibold text-slate-900">Payment details</h3>
-                <p className="mt-1 text-xs text-slate-500">
-                  Bank and UPI information used on documents for receiving payments.
-                </p>
-              </header>
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                <Input label="Account holder name" value={settings.accountHolderName} maxLength={160} onChange={(event) => updateText("accountHolderName", event.target.value)} />
-                <Input label="Name of bank" value={settings.bankName} maxLength={160} onChange={(event) => updateText("bankName", event.target.value)} />
-                <Input label="Account number" value={settings.accountNumber} maxLength={34} autoComplete="off" onChange={(event) => updateText("accountNumber", event.target.value)} />
-                <Input label="IFSC code" value={settings.ifscCode} maxLength={11} autoCapitalize="characters" onChange={(event) => updateText("ifscCode", event.target.value.toUpperCase())} />
-                <Input label="Bank branch" value={settings.bankBranch} maxLength={160} onChange={(event) => updateText("bankBranch", event.target.value)} />
-                <Field label="Account type">
-                  <select
-                    className={`${inputClassName} h-10`}
-                    value={settings.accountType}
-                    onChange={(event) => updateValue("accountType", event.target.value as CompanySettingsValues["accountType"])}
-                  >
-                    <option value="Current">Current</option>
-                    <option value="Saving">Saving</option>
-                    <option value="Others">Others</option>
-                  </select>
-                </Field>
-                {settings.accountType === "Others" && (
-                  <Input label="Specify account type" value={settings.otherAccountType} maxLength={80} onChange={(event) => updateText("otherAccountType", event.target.value)} />
-                )}
-                <Input label="UPI ID" value={settings.upiId} maxLength={100} placeholder="company@bank" onChange={(event) => updateText("upiId", event.target.value)} />
-              </div>
-              <ImageSetting
-                title="UPI QR code"
-                description="Display your payment QR code on printed documents."
-                value={settings.upiQrCode}
-                onChange={(event) => void handleImageChange("upiQrCode", event)}
-                onRemove={() => updateText("upiQrCode", "")}
+            <SettingsSection
+              id="common-settings"
+              title="Common Settings"
+              description="Company details, payment information, and options shared across documents."
+            >
+              <CompanyAccountTab
+                settings={settings}
+                onText={updateText}
+                onVisibility={updateVisibility}
+                onImage={(field, event) => void handleImageChange(field, event)}
               />
-            </section>
 
-            <div className="grid gap-4 lg:grid-cols-2">
-              <Field
-                label="Fleet document expiry warning (days)"
-                helper="Fleet documents expiring within this many days are marked as expiring. Use 0 to show only documents expiring today."
-              >
-                <input
-                  className={`${inputClassName} h-10 max-w-xs`}
-                  type="number"
-                  min={0}
-                  max={365}
-                  step={1}
-                  value={settings.docExpiryWarnDays}
-                  onChange={(event) => updateValue("docExpiryWarnDays", Number(event.target.value))}
+              <section className="space-y-4 rounded-xl border border-slate-200 p-4">
+                <header>
+                  <h3 className="font-semibold text-slate-900">Payment details</h3>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Bank and UPI information used on documents for receiving payments.
+                  </p>
+                </header>
+                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                  <Input label="Account holder name" value={settings.accountHolderName} maxLength={160} onChange={(event) => updateText("accountHolderName", event.target.value)} />
+                  <Input label="Name of bank" value={settings.bankName} maxLength={160} onChange={(event) => updateText("bankName", event.target.value)} />
+                  <Input label="Account number" value={settings.accountNumber} maxLength={34} autoComplete="off" onChange={(event) => updateText("accountNumber", event.target.value)} />
+                  <Input label="IFSC code" value={settings.ifscCode} maxLength={11} autoCapitalize="characters" onChange={(event) => updateText("ifscCode", event.target.value.toUpperCase())} />
+                  <Input label="Bank branch" value={settings.bankBranch} maxLength={160} onChange={(event) => updateText("bankBranch", event.target.value)} />
+                  <Field label="Account type">
+                    <select
+                      className={`${inputClassName} h-10`}
+                      value={settings.accountType}
+                      onChange={(event) => updateValue("accountType", event.target.value as CompanySettingsValues["accountType"])}
+                    >
+                      <option value="Current">Current</option>
+                      <option value="Saving">Saving</option>
+                      <option value="Others">Others</option>
+                    </select>
+                  </Field>
+                  {settings.accountType === "Others" && (
+                    <Input label="Specify account type" value={settings.otherAccountType} maxLength={80} onChange={(event) => updateText("otherAccountType", event.target.value)} />
+                  )}
+                  <Input label="UPI ID" value={settings.upiId} maxLength={100} placeholder="company@bank" onChange={(event) => updateText("upiId", event.target.value)} />
+                </div>
+                <ImageSetting
+                  title="UPI QR code"
+                  description="Display your payment QR code on printed documents."
+                  value={settings.upiQrCode}
+                  onChange={(event) => void handleImageChange("upiQrCode", event)}
+                  onRemove={() => updateText("upiQrCode", "")}
                 />
-              </Field>
-              <Field label="Default quotation terms and conditions">
-                <textarea
-                  className={`${inputClassName} min-h-24 py-2`}
-                  rows={3}
-                  maxLength={10000}
-                  value={settings.quotationTerms}
-                  onChange={(event) => updateText("quotationTerms", event.target.value)}
-                />
-              </Field>
-            </div>
-          </SettingsSection>
+              </section>
+
+              <div className="grid gap-4 lg:grid-cols-2">
+                <Field
+                  label="Fleet document expiry warning (days)"
+                  helper="Fleet documents expiring within this many days are marked as expiring. Use 0 to show only documents expiring today."
+                >
+                  <input
+                    className={`${inputClassName} h-10 max-w-xs`}
+                    type="number"
+                    min={0}
+                    max={365}
+                    step={1}
+                    value={settings.docExpiryWarnDays}
+                    onChange={(event) => updateValue("docExpiryWarnDays", Number(event.target.value))}
+                  />
+                </Field>
+                <Field label="Default quotation terms and conditions">
+                  <textarea
+                    className={`${inputClassName} min-h-24 py-2`}
+                    rows={3}
+                    maxLength={10000}
+                    value={settings.quotationTerms}
+                    onChange={(event) => updateText("quotationTerms", event.target.value)}
+                  />
+                </Field>
+              </div>
+            </SettingsSection>
           )}
         </form>
       )}

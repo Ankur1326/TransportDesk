@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { Printer, Loader2 } from "@/components/icons";
 import { Button } from "@/components/Button";
 import { LorryCopy, LRStyles } from "@/components/billing/Printpreview";
+import { TransportTermsPage } from "@/components/print/TransportTermsPage";
 import { useCompanySettings } from "@/hooks/useCompanySettings";
 import { getConsignment, getApiErrorMessage, type ConsignmentRecord } from "@/lib/api/consignments";
 
@@ -64,6 +65,7 @@ export default function PrintLrPage() {
           <LorryCopy values={record as any} company={settings} lrFormat={settings.lrFormat} />
         )}
       </div>
+      {ready && <TransportTermsPage companyCity={settings.city} orientation="landscape" />}
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { formatVehicleNumber } from "@/lib/lorry-hire/constants";
 import { TruckTypeIcon } from "@/components/lorry-hire/TruckTypeIcon";
 import type { LorryHireFormValues } from "@/lib/lorry-hire/validations";
 import { getCompanyAddressLines, getCompanyDocumentInfo, type CompanySettingsValues } from "@/lib/company-settings";
+import { TransportTermsPage } from "@/components/print/TransportTermsPage";
 
 /** Anything shaped like the form values — the form, or a stored contract from the API. */
 export type LorryHireSheetValues = DeepPartial<LorryHireFormValues>;
@@ -357,6 +358,8 @@ export function LorryHireSheet({
           </div>
         </div>
       </div>
+
+      <TransportTermsPage companyCity={settings.city} />
 
       <style>{`
         .lhc-sheet, .lhc-sheet * { box-sizing: border-box; }

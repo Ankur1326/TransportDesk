@@ -8,6 +8,7 @@ import { companyFilter, requireCompany } from "@/lib/company-scope";
 import { loadCompanySettings } from "@/lib/company-settings-server";
 import { LR_COPY_LABELS, parseCopies } from "@/lib/lr-copies";
 import { LorryCopy, LRStyles } from "@/components/billing/Printpreview";
+import { TransportTermsPage } from "@/components/print/TransportTermsPage";
 import { PrintToolbar } from "@/components/print/PrintToolbar";
 
 /**
@@ -87,6 +88,7 @@ export default async function LrSheetPage({ params, searchParams }: Props) {
           />
         ))}
       </div>
+      <TransportTermsPage companyCity={settings.city} orientation="landscape" />
     </div>
   );
 }

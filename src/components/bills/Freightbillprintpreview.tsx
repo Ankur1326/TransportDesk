@@ -8,6 +8,7 @@ import formatDate from "@/lib/formateDate";
 import { useCompanySettings } from "@/hooks/useCompanySettings";
 import { getCompanyDocumentInfo, type CompanySettingsValues } from "@/lib/company-settings";
 import { DEFAULT_CHARGE_DEFINITIONS, type ChargeDefinition } from "@/lib/charges";
+import { TransportTermsPage } from "@/components/print/TransportTermsPage";
 
 interface FreightBillPrintPreviewProps {
     onClose: () => void;
@@ -182,6 +183,7 @@ export function FreightBillSheet({
                 }
                 `}</style>
             </div>
+            <TransportTermsPage companyCity={settings.city} />
         </>
     );
 }
