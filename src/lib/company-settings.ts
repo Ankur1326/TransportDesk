@@ -38,7 +38,7 @@ export const REGISTRATION_ID_FIELDS = [
   { key: "panNumber", label: "PAN" },
   { key: "tanNumber", label: "TAN" },
   { key: "cinNumber", label: "CIN" },
-  { key: "udyamNumber", label: "Udyam" },
+  { key: "udyamNumber", label: "UDYAM" },
   { key: "uinNumber", label: "UIN" },
   { key: "registrationNumber", label: "Reg. No." },
 ] as const;
@@ -56,6 +56,7 @@ export interface CompanySettingsValues {
   email: string;
   website: string;
   addressLine: string;
+  addressLine2: string;
   country: string;
   state: string;
   city: string;
@@ -103,6 +104,7 @@ export const DEFAULT_COMPANY_SETTINGS: CompanySettingsValues = {
   email: "",
   website: "",
   addressLine: "",
+  addressLine2: "",
   country: "India",
   state: "",
   city: "",
@@ -174,6 +176,21 @@ export function normalizeCompanySettings(data: Partial<CompanySettingsValues>): 
     },
     chargeDefinitions: data.chargeDefinitions ?? DEFAULT_COMPANY_SETTINGS.chargeDefinitions,
   };
+}
+
+export function getCompanyAddressLines(
+  company: Pick<CompanySettingsValues, "addressLine" | "addressLine2" | "city" | "state" | "pinCode" | "country">
+): string[] {
+  const addressLines = [company.addressLine, company.addressLine2]
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const locality = [company.city, company.state, company.pinCode, company.country]
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join(", ");
+  if (addressLines.length === 0) return locality ? [locality] : [];
+  if (!locality) return addressLines;
+  return addressLines.map((line) => `${line}, ${locality}`);
 }
 
 export interface CompanyDocumentInfo {

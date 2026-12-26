@@ -1,4 +1,4 @@
-import { getCompanyDocumentInfo, type CompanySettingsValues } from "@/lib/company-settings";
+import { getCompanyAddressLines, getCompanyDocumentInfo, type CompanySettingsValues } from "@/lib/company-settings";
 import type { Statement } from "@/lib/ledger/build-ledger";
 import { formatInr, formatLedgerDate } from "@/lib/ledger/format";
 import { isIncreaseSide } from "@/lib/ledger/build-ledger";
@@ -38,9 +38,7 @@ export function LedgerStatementSheet({ kind, company, customer, statement, from,
   const balanceText = (n: number) =>
     `${formatInr(n)} ${n > 0 ? cfg.net.positiveCode : n < 0 ? cfg.net.negativeCode : ""}`.trim();
   const info = getCompanyDocumentInfo(company);
-  const companyAddress = [company.addressLine, company.city, company.state, company.pinCode, company.country]
-    .filter(Boolean)
-    .join(", ");
+  const companyAddress = getCompanyAddressLines(company);
   const customerAddress = [customer.address, customer.city, customer.state, customer.pincode].filter(Boolean).join(", ");
   const period =
     from || to
@@ -62,7 +60,11 @@ export function LedgerStatementSheet({ kind, company, customer, statement, from,
           )}
           <h1 className="text-[22px] font-bold uppercase tracking-wide">{company.companyName || "Company Name"}</h1>
         </div>
-        {companyAddress && <p className="mt-1 font-semibold text-slate-700">{companyAddress}</p>}
+        {companyAddress.map((line, index) => (
+          <p key={index} className={`${index === 0 ? "mt-1 " : ""}font-semibold text-slate-700`}>
+            {line}
+          </p>
+        ))}
         <p className="text-slate-700">
           {info.email && <>E-Mail - {info.email}</>}
           {info.email && info.phones() && "   "}

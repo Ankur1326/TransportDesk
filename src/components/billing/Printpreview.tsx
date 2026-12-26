@@ -7,7 +7,12 @@ import { Button } from "@/components/Button"
 import { computeBillingTotals } from "@/lib/calculations/billing";
 import { amountToWords } from "@/lib/numberToWords";
 import { useCompanySettings } from "@/hooks/useCompanySettings";
-import { getCompanyDocumentInfo, type CompanySettingsValues, type LRFormat } from "@/lib/company-settings";
+import {
+  getCompanyAddressLines,
+  getCompanyDocumentInfo,
+  type CompanySettingsValues,
+  type LRFormat,
+} from "@/lib/company-settings";
 import { LR_FORMAT_META } from "@/lib/lr-formats";
 import type { BillingFormValues } from "@/lib/validations/billing";
 
@@ -86,13 +91,7 @@ export function LorryCopy({ values, copyName, company, lrFormat }: {
   const companyName = company.companyName.trim() || "Your Company";
   const thirdPartyBillingLabel = company.thirdPartyBillingLabel.trim() || companyName;
   const tbbAtLabel = company?.tbbAtLabel?.trim();
-  const companyAddress = [
-    company.addressLine,
-    company.city,
-    company.state,
-    company.pinCode,
-    company.country,
-  ].filter(Boolean).join(", ");
+  const companyAddress = getCompanyAddressLines(company);
   const companyInfo = getCompanyDocumentInfo(company);
   const companyPhones = companyInfo.phones(" / ");
   const background = company.lrFormatBackgrounds[lrFormat];
@@ -130,9 +129,11 @@ export function LorryCopy({ values, copyName, company, lrFormat }: {
               <div className="lr-company-name !tracking-tight">{companyName}</div>
               {companyInfo.tagline && <div className="text-[11px] font-medium italic leading-tight">{companyInfo.tagline}</div>}
               <div className="text-[13.4px]">
-                {companyAddress && (
+                {companyAddress.length > 0 && (
                   <div className="leading-tight tracking-tighter">
-                    <span className="font-semibold">{companyAddress}</span>
+                    {companyAddress.map((line, index) => (
+                      <div key={index} className="font-semibold">{line}</div>
+                    ))}
                   </div>
                 )}
                 <div className="leading-tight tracking-tighter">

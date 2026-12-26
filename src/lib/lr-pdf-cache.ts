@@ -8,7 +8,7 @@ import {
   type PdfKind,
 } from "@/lib/pdf-cache";
 
-const LR_PDF_TEMPLATE_VERSION = "3";
+const LR_PDF_TEMPLATE_VERSION = "4";
 
 /**
  * Stored LR PDFs (see src/lib/pdf-cache.ts for how freshness works), so opening

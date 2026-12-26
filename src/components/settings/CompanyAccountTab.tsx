@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/Input";
 import { VisibilitySwitch } from "@/components/settings/VisibilitySwitch";
 import {
   getCompanyDocumentInfo,
+  getCompanyAddressLines,
   type CompanyFieldVisibilityKey,
   type CompanySettingsValues,
 } from "@/lib/company-settings";
@@ -39,6 +40,7 @@ type TextKey =
   | "uinNumber"
   | "registrationNumber"
   | "addressLine"
+  | "addressLine2"
   | "country"
   | "state"
   | "city"
@@ -154,7 +156,7 @@ function ImageCard({
 function DocumentHeaderPreview({ settings }: { settings: CompanySettingsValues }) {
   const info = getCompanyDocumentInfo(settings);
   const name = settings.companyName.trim() || "Your Company";
-  const address = [settings.addressLine, settings.city, settings.state, settings.pinCode].filter(Boolean).join(", ");
+  const address = getCompanyAddressLines(settings);
   const contact = [info.phones(" / "), info.email, info.website].filter(Boolean).join(" · ");
 
   return (
@@ -167,7 +169,11 @@ function DocumentHeaderPreview({ settings }: { settings: CompanySettingsValues }
           <p className="text-sm font-bold uppercase tracking-wide text-[#EF6711]">{name}</p>
         </div>
         {info.tagline && <p className="text-[11px] italic text-slate-600">{info.tagline}</p>}
-        {address && <p className="mt-1 text-[11px] font-semibold text-slate-700">{address}</p>}
+        {address.map((line, index) => (
+          <p key={index} className={`${index === 0 ? "mt-1 " : ""}text-[11px] font-semibold text-slate-700`}>
+            {line}
+          </p>
+        ))}
         {contact && <p className="text-[11px] text-slate-600">{contact}</p>}
         {info.identifiers.length > 0 && (
           <p className="mt-1.5 flex flex-wrap justify-center gap-x-3 text-[11px] font-semibold text-slate-800">
@@ -397,7 +403,8 @@ export function CompanyAccountTab({ settings, onText, onVisibility, onImage }: C
         >
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <Input label="Address Line" value={settings.addressLine} maxLength={300} onChange={(e) => onText("addressLine", e.target.value)} />
+              <Input label="Address Line 1" value={settings.addressLine} maxLength={300} onChange={(e) => onText("addressLine", e.target.value)} />
+              <Input label="Address Line 2" value={settings.addressLine2} maxLength={300} onChange={(e) => onText("addressLine2", e.target.value)} />
             </div>
             <div>
               <Input

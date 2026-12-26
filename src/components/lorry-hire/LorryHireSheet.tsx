@@ -4,7 +4,7 @@ import { computeLorryHireSummary } from "@/lib/lorry-hire/calculations";
 import { formatVehicleNumber } from "@/lib/lorry-hire/constants";
 import { TruckTypeIcon } from "@/components/lorry-hire/TruckTypeIcon";
 import type { LorryHireFormValues } from "@/lib/lorry-hire/validations";
-import { getCompanyDocumentInfo, type CompanySettingsValues } from "@/lib/company-settings";
+import { getCompanyAddressLines, getCompanyDocumentInfo, type CompanySettingsValues } from "@/lib/company-settings";
 
 /** Anything shaped like the form values — the form, or a stored contract from the API. */
 export type LorryHireSheetValues = DeepPartial<LorryHireFormValues>;
@@ -49,7 +49,7 @@ export function LorryHireSheet({
 }) {
   const info = getCompanyDocumentInfo(settings);
   const companyName = settings.companyName.trim() || "Your Company";
-  const companyAddress = [settings.addressLine, settings.city, settings.state, settings.pinCode, settings.country].filter(Boolean).join(", ");
+  const companyAddress = getCompanyAddressLines(settings);
   const phones = info.phones(", ");
 
   const items = (values.items ?? []) as NonNullable<LorryHireSheetValues["items"]>;
@@ -100,7 +100,11 @@ export function LorryHireSheet({
             <h1 className="text-center text-[24px] font-bold uppercase tracking-wide text-[#EF6711]">{companyName}</h1>
           </div>
           {info.tagline && <p className="text-center text-xs italic text-slate-600">{info.tagline}</p>}
-          {companyAddress && <p className="mt-1 text-center text-sm font-semibold text-slate-700">{companyAddress}</p>}
+          {companyAddress.map((line, index) => (
+            <p key={index} className={`${index === 0 ? "mt-1 " : ""}text-center text-sm font-semibold text-slate-700`}>
+              {line}
+            </p>
+          ))}
           {(info.email || phones) && (
             <p className="text-center text-sm text-slate-700">
               {info.email && <>E-Mail - <span className="underline">{info.email}</span></>}

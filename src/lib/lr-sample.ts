@@ -53,6 +53,7 @@ export function withSampleCompany(company: CompanySettingsValues): CompanySettin
     companyName: company.companyName || "Your Transport Company",
     tagline: company.tagline || "Reliable freight, on time",
     addressLine: company.addressLine || "12, Transport Nagar",
+    addressLine2: company.addressLine2 || "Industrial Area",
     city: company.city || "Bikaner",
     state: company.state || "Rajasthan",
     pinCode: company.pinCode || "334001",

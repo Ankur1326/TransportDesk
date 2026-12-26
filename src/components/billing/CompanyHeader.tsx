@@ -1,18 +1,12 @@
 "use client";
 
 import { useCompanySettings } from "@/hooks/useCompanySettings";
-import { getCompanyDocumentInfo } from "@/lib/company-settings";
+import { getCompanyAddressLines, getCompanyDocumentInfo } from "@/lib/company-settings";
 
 export function CompanyHeader() {
   const { settings } = useCompanySettings();
   const companyName = settings.companyName.trim() || "Your Company";
-  const address = [
-    settings.addressLine,
-    settings.city,
-    settings.state,
-    settings.pinCode,
-    settings.country,
-  ].filter(Boolean).join(", ");
+  const address = getCompanyAddressLines(settings);
 
   const info = getCompanyDocumentInfo(settings);
   const contact = [info.phones(" · "), info.email]
@@ -32,7 +26,9 @@ export function CompanyHeader() {
         <div>
           <h1 className="text-h3 font-bold uppercase tracking-tight text-brand-800">{companyName}</h1>
           {info.tagline && <p className="text-body-sm italic text-neutral-600">{info.tagline}</p>}
-          {address && <p className="text-body-sm text-neutral-500">{address}</p>}
+          {address.map((line, index) => (
+            <p key={index} className="text-body-sm text-neutral-500">{line}</p>
+          ))}
           {contact && <p className="text-body-sm text-neutral-500">{contact}</p>}
         </div>
       </div>

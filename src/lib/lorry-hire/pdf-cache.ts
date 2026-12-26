@@ -1,7 +1,7 @@
 import LorryHireModel from "@/models/LorryHire";
 import { getCompanyPdfSourceUpdatedAt, warmPdf, type PdfKind } from "@/lib/pdf-cache";
 
-const LORRY_HIRE_PDF_TEMPLATE_VERSION = "2";
+const LORRY_HIRE_PDF_TEMPLATE_VERSION = "3";
 
 /**
  * Stored lorry-hire contract PDFs (see src/lib/pdf-cache.ts). A contract has a

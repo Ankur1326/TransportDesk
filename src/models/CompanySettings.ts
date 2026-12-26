@@ -21,6 +21,7 @@ const companySettingsSchema = new Schema<ICompanySettings>(
     email: { type: String, default: "", trim: true, lowercase: true, maxlength: 254 },
     website: { type: String, default: "", trim: true, maxlength: 2048 },
     addressLine: { type: String, default: "", trim: true, maxlength: 300 },
+    addressLine2: { type: String, default: "", trim: true, maxlength: 300 },
     country: { type: String, default: "India", trim: true, maxlength: 100 },
     state: { type: String, default: "", trim: true, maxlength: 100 },
     city: { type: String, default: "", trim: true, maxlength: 100 },
@@ -96,7 +97,7 @@ lorryHireTerms: { type: String, default: "", maxlength: 10000 },
   { timestamps: true }
 );
 
-dropStaleModel("CompanySettings", "tbbAtLabel");
+dropStaleModel("CompanySettings", "addressLine2");
 
 const CompanySettingsModel: Model<ICompanySettings> =
   (mongoose.models.CompanySettings as Model<ICompanySettings>) ||

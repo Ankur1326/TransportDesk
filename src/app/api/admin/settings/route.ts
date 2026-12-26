@@ -24,6 +24,7 @@ const TEXT_LIMITS: Partial<Record<keyof CompanySettingsValues, number>> = {
   email: 254,
   website: 2048,
   addressLine: 300,
+  addressLine2: 300,
   country: 100,
   state: 100,
   city: 100,

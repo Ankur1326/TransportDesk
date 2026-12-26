@@ -1,13 +1,7 @@
-import { getCompanyDocumentInfo, type CompanySettingsValues } from "@/lib/company-settings";
+import { getCompanyAddressLines, getCompanyDocumentInfo, type CompanySettingsValues } from "@/lib/company-settings";
 
 export function FreightBillHeader({ company }: { company: CompanySettingsValues }) {
-  const companyAddress = [
-    company.addressLine,
-    company.city,
-    company.state,
-    company.pinCode,
-    company.country,
-  ].filter(Boolean).join(", ");
+  const companyAddress = getCompanyAddressLines(company);
   const info = getCompanyDocumentInfo(company);
   const phones = info.phones(", ");
 
@@ -35,9 +29,11 @@ export function FreightBillHeader({ company }: { company: CompanySettingsValues 
       {info.tagline && (
         <p className="text-center text-xs italic text-slate-600">{info.tagline}</p>
       )}
-      <p className="mt-1 text-center text-sm text-slate-700 font-semibold">
-        {companyAddress}
-      </p>
+      {companyAddress.map((line, index) => (
+        <p key={index} className={`${index === 0 ? "mt-1 " : ""}text-center text-sm font-semibold text-slate-700`}>
+          {line}
+        </p>
+      ))}
       <p className="text-center text-sm text-slate-700">
         {info.email && <>E-Mail - <span className="underline">{info.email}</span></>}
         {info.email && phones && "   "}
