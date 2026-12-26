@@ -36,13 +36,19 @@ export async function servePdf(
 ): Promise<NextResponse> {
   const download = request.nextUrl.searchParams.get("download") === "1";
 
-  // Already built and still current: send the browser straight to the stored file.
-  if (!download) {
-    const stored = freshPdfUrl(opts.doc as never, opts.variant);
-    if (stored) return NextResponse.redirect(stored, 302);
-  }
-
   try {
+    // Already built and still current: send the browser straight to the stored file.
+    if (!download) {
+      const currentSourceUpdatedAt = kind.getSourceUpdatedAt
+        ? await kind.getSourceUpdatedAt(
+            opts.doc.updatedAt ? new Date(opts.doc.updatedAt as string | Date) : undefined,
+            opts.companyId
+          )
+        : undefined;
+      const stored = freshPdfUrl(opts.doc as never, opts.variant, currentSourceUpdatedAt);
+      if (stored) return NextResponse.redirect(stored, 302);
+    }
+
     // Renders once, stores the PDF and records it, so the next open is instant.
     const pdf = await buildAndStorePdf(kind, {
       id: opts.id,

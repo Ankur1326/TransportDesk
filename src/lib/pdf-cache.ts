@@ -23,6 +23,8 @@ export interface PdfKind {
   label: string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   model: Model<any>;
+  /** Optional additional company-level revision that affects the rendered document. */
+  getSourceUpdatedAt?: (documentUpdatedAt: Date | undefined, companyId: string) => Promise<string>;
   /** Cloudinary folder, e.g. "lr-pdf". */
   folder: string;
   /** Bare, server-rendered sheet page that headless Chromium prints. */
@@ -48,7 +50,10 @@ export async function buildAndStorePdf(kind: PdfKind, opts: BuildPdfOptions): Pr
     .findOne({ _id: opts.id, companyId: opts.companyId })
     .select("updatedAt")
     .lean<{ updatedAt?: Date }>();
-  const sourceUpdatedAt = before?.updatedAt ? new Date(before.updatedAt).toISOString() : "";
+  const documentUpdatedAt = before?.updatedAt ? new Date(before.updatedAt) : undefined;
+  const sourceUpdatedAt = kind.getSourceUpdatedAt
+    ? await kind.getSourceUpdatedAt(documentUpdatedAt, opts.companyId)
+    : documentUpdatedAt?.toISOString() ?? "";
 
   const qs = opts.sheetQuery ? `?${opts.sheetQuery}` : "";
   const pdf = await renderPageToPdf({

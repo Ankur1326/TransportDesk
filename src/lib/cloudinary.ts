@@ -2,25 +2,23 @@ import { v2 as cloudinary, type UploadApiResponse } from "cloudinary";
 
 let configured = false;
 
+function getCloudinaryCredentials() {
+  const cloud_name = process.env.CLOUDINARY_CLOUD_NAME?.trim();
+  const api_key = process.env.CLOUDINARY_API_KEY?.trim();
+  const api_secret = process.env.CLOUDINARY_API_SECRET?.trim();
+
+  return cloud_name && api_key && api_secret ? { cloud_name, api_key, api_secret } : undefined;
+}
+
 /** True when the env vars needed for uploads are present. */
 export function isCloudinaryConfigured(): boolean {
-  return Boolean(
-    process.env.CLOUDINARY_URL ||
-      (process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET)
-  );
+  return Boolean(getCloudinaryCredentials() || process.env.CLOUDINARY_URL?.trim());
 }
 
 function configure() {
   if (configured) return;
-  // CLOUDINARY_URL (cloudinary://key:secret@cloud) is picked up by the SDK automatically.
-  if (!process.env.CLOUDINARY_URL) {
-    cloudinary.config({
-      cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-      api_key: process.env.CLOUDINARY_API_KEY,
-      api_secret: process.env.CLOUDINARY_API_SECRET,
-    });
-  }
-  cloudinary.config({ secure: true });
+  const credentials = getCloudinaryCredentials();
+  cloudinary.config({ ...credentials, secure: true });
   configured = true;
 }
 

@@ -8,9 +8,16 @@ const toMs = (d: DateLike) => new Date(d && typeof d === "object" && "$date" in 
 export type PdfCacheItem = { _id: string; updatedAt?: DateLike; pdfCache?: Record<string, PdfCacheEntry> | null };
 
 /** The stored PDF URL for a variant, only if it still matches the document's latest edit. */
-export function freshPdfUrl(item: Omit<PdfCacheItem, "_id">, variant = "default"): string | null {
+export function freshPdfUrl(
+  item: Omit<PdfCacheItem, "_id">,
+  variant = "default",
+  expectedSourceUpdatedAt?: string
+): string | null {
   const entry = item.pdfCache?.[variant];
   if (!entry?.url || !item.updatedAt) return null;
+  if (expectedSourceUpdatedAt !== undefined) {
+    return entry.sourceUpdatedAt === expectedSourceUpdatedAt ? entry.url : null;
+  }
   return toMs(entry.sourceUpdatedAt) === toMs(item.updatedAt) ? entry.url : null;
 }
 

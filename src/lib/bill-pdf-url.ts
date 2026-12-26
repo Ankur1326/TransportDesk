@@ -4,6 +4,6 @@ import { openStoredPdf, type PdfCacheItem } from "@/lib/pdf-url";
 export const billPdfPath = (id: string, opts?: { download?: boolean }) =>
   `/api/admin/bills/${encodeURIComponent(id)}/pdf${opts?.download ? "?download=1" : ""}`;
 
-/** Opens a bill's PDF in a new tab — instant when a current stored copy exists (see openStoredPdf). */
+/** Opens via the API so it can validate the PDF against the latest company settings. */
 export const openBillPdf = (bill: PdfCacheItem) =>
-  openStoredPdf(bill, { routePath: billPdfPath(bill._id), label: "bill" });
+  openStoredPdf({ ...bill, pdfCache: null }, { routePath: billPdfPath(bill._id), label: "bill" });

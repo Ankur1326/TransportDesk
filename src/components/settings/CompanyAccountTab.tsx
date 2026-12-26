@@ -399,7 +399,17 @@ export function CompanyAccountTab({ settings, onText, onVisibility, onImage }: C
             <div className="sm:col-span-2">
               <Input label="Address Line" value={settings.addressLine} maxLength={300} onChange={(e) => onText("addressLine", e.target.value)} />
             </div>
-            <Input label="City" value={settings.city} maxLength={100} onChange={(e) => onText("city", e.target.value)} />
+            <div>
+              <Input
+                label="City"
+                value={settings.city}
+                maxLength={100}
+                onChange={(e) => onText("city", e.target.value)}
+              />
+              <p className="mt-1 text-xs text-slate-500">
+                Also shown as the jurisdiction on freight bills.
+              </p>
+            </div>
             <Input label="State" value={settings.state} maxLength={100} onChange={(e) => onText("state", e.target.value)} />
             <Input label="Pin / Zip Code" value={settings.pinCode} maxLength={20} onChange={(e) => onText("pinCode", e.target.value)} />
             <Input label="Country" value={settings.country} maxLength={100} onChange={(e) => onText("country", e.target.value)} />

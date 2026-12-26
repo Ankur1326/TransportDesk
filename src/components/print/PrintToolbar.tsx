@@ -8,10 +8,9 @@
 export function PrintToolbar({ title }: { title: string }) {
   return (
     <div
-      className="print:hidden"
+      className="print:hidden flex flex-wrap items-center justify-between gap-2.5"
       style={{
         position: "sticky", top: 0, zIndex: 100, minHeight: 60, padding: "10px 20px",
-        display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 10,
         background: "#fff", borderBottom: "1px solid #d1d5db",
       }}
     >

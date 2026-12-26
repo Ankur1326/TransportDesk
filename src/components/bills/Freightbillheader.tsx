@@ -13,9 +13,11 @@ export function FreightBillHeader({ company }: { company: CompanySettingsValues 
 
   return (
     <div className="">
-      <p className="text-center text-xs italic tracking-wide text-slate-500">
-        Subject to Vadodara Jurisdiction
-      </p>
+      {company.city.trim() && (
+        <p className="text-center text-xs italic tracking-wide text-slate-500">
+          Subject to {company.city.trim()} Jurisdiction
+        </p>
+      )}
 
       <div className="mt-1 flex items-center justify-center gap-4">
         {info.logo && (

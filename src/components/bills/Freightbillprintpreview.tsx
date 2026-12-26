@@ -182,14 +182,6 @@ export function FreightBillSheet({
                 }
                 `}</style>
             </div>
-
-            <div className="flex items-end justify-end p-3 text-[12px] font-semibold">
-                For, {settings.companyName.trim() || "Your Company"}
-            </div>
-            <div className="flex items-end justify-end px-12  pt-15 pb-52 text-sm">
-                {!companyInfo.signature && "Signature"}
-            </div>
-
         </>
     );
 }
