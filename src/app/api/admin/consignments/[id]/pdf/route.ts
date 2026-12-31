@@ -41,7 +41,7 @@ export async function GET(request: NextRequest, { params }: Ctx) {
   if (!lr) return pdfFail("Consignment not found", 404);
 
   const suffix =
-    parsed.copies.length === 1 ? `-${parsed.copies[0]}` : parsed.copies.length > 1 ? "-all-copies" : "";
+    parsed.copies.length === 1 ? `-${parsed.copies[0]}` : parsed.copies.length > 1 ? "-all-copies" : "-bilty";
   const variant = `${pdfVariantKey(parsed.copies)}-${includeTerms ? "terms" : "no-terms"}`;
 
   return servePdf(request, LR_PDF, {

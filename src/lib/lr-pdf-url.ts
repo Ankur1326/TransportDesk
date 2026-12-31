@@ -8,7 +8,7 @@ export function openLrPdf(
   item: PdfCacheItem,
   opts?: { copies?: string | readonly string[]; includeTerms?: boolean }
 ): void {
-  const copies = opts?.copies ?? "all";
+  const copies = opts?.copies ?? "";
   const includeTerms = opts?.includeTerms ?? true;
   openRoutePdf(
     lrPdfPath(item._id, copies as never, { includeTerms }),
