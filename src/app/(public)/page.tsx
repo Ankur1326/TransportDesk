@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import { Hero } from "@/components/public/home/Hero";
-import { Highlights } from "@/components/public/home/Highlights";
-import { FeatureGrid } from "@/components/public/home/FeatureGrid";
-import { HowItWorks } from "@/components/public/home/HowItWorks";
+import { Story } from "@/components/public/home/Story";
 import { Faq } from "@/components/public/home/Faq";
 import { CtaSection } from "@/components/public/CtaSection";
+import { home } from "@/lib/marketing";
 import { brand } from "@/lib/brand";
 
 export const metadata: Metadata = {
@@ -20,12 +18,9 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <>
-      <Hero />
-      <Highlights />
-      <FeatureGrid />
-      <HowItWorks />
+      <Story />
       <Faq />
-      <CtaSection />
+      <CtaSection title={home.closing.headline} description={home.closing.body} />
     </>
   );
 }

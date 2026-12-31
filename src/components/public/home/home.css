@@ -1,0 +1,32 @@
+.hm-u{background:linear-gradient(var(--color-brand-500),var(--color-brand-500)) left bottom/100% 6px no-repeat;animation:hm-u .7s ease-out both}
+.hm-field{color:#1f3a93;animation:hm-write .5s steps(14) both}
+.hm-stamp{position:absolute;right:16px;bottom:14px;rotate:-12deg;border:3px solid #15803d;color:#15803d;border-radius:6px;padding:2px 10px;font-weight:800;animation:hm-stamp .4s 3.2s cubic-bezier(.3,1.6,.6,1) both}
+.hm-sheet{animation:hm-slide .7s 1s ease-out both}
+.hm-scene{position:relative;height:150px;overflow:hidden}
+.hm-hills{position:absolute;inset:auto 0 34px;height:50px;background:radial-gradient(60px 45px at 50% 100%,var(--color-brand-100) 98%,transparent) 0 0/150px 50px repeat-x;animation:hm-hills 14s linear infinite}
+.hm-road{position:absolute;inset:auto 0 0;height:34px;background:repeating-linear-gradient(90deg,#fff 0 28px,transparent 28px 56px) 0 50%/112px 3px repeat-x,var(--color-neutral-800);animation:hm-road 1s linear infinite}
+.hm-truck{position:absolute;bottom:14px;left:8%;width:210px;animation:hm-drive 1.6s .2s ease-out both}
+.hm-body{animation:hm-bob .6s ease-in-out infinite alternate}
+.hm-wheel{transform-box:fill-box;transform-origin:center;animation:hm-spin .8s linear infinite}
+.hm-paused *{animation-play-state:paused!important}
+.hm-on [data-reveal]{opacity:0;translate:0 14px;transition:opacity .45s,translate .45s}
+.hm-on [data-reveal][data-seen]{opacity:1;translate:none}
+.hm-copy{transition:transform .45s ease,opacity .45s}
+.hm-fan:not([data-seen]) .hm-copy{transform:translate(var(--x),0) rotate(var(--r))}
+@media (max-width:767px){.hm-fan:not([data-seen]) .hm-copy{transform:none}}
+@keyframes hm-u{from{background-size:0 6px}}
+@keyframes hm-write{from{clip-path:inset(0 100% 0 0)}}
+@keyframes hm-stamp{from{opacity:0;scale:2.4}}
+@keyframes hm-slide{from{opacity:0;translate:0 30px}}
+@keyframes hm-hills{to{background-position-x:-150px}}
+@keyframes hm-road{to{background-position:-112px 50%,0 0}}
+@keyframes hm-drive{from{translate:-140% 0}}
+@keyframes hm-bob{to{translate:0 -2px}}
+@keyframes hm-spin{to{rotate:360deg}}
+@media (prefers-reduced-motion:reduce){
+  .hm *{animation:none!important;transition:none!important}
+  .hm [data-reveal]{opacity:1;translate:none}
+  .hm .hm-copy{transform:none!important}
+  .hm-pause{display:none}
+}
+.hm{overflow-x:clip}
