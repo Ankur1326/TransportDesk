@@ -69,7 +69,12 @@ async function main() {
     const driverKey = `${companyId}:${mobile}`;
     if (driverKeys.has(driverKey)) continue;
     await DriverModel.updateOne(
-      { companyId, mobile: { $in: [mobile, contract.driver?.mobile] } },
+      {
+        companyId,
+        mobile: {
+          $in: [mobile, contract.driver?.mobile].filter((value): value is string => Boolean(value)),
+        },
+      },
       {
         $setOnInsert: {
           companyId,

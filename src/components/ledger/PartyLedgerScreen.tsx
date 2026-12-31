@@ -285,6 +285,29 @@ export function PartyLedgerScreen({ kind, crud }: { kind: PartyKind; crud: Party
         if (selectedId) openStatementPdf(selectedId, statementRange, kind);
     };
 
+    const handleExportEntries = () => {
+        if (!ledger) return;
+        const escape = (value: unknown) => `"${String(value ?? "").replace(/"/g, '""')}"`;
+        const rows = [
+            ["Date", "Type", "Reference", "Description", "Amount", "Running balance"],
+            ...entries.map((entry, index) => [
+                entry.date,
+                entry.type,
+                entry.refNo,
+                entry.label,
+                entry.amount,
+                balances?.[index] ?? "",
+            ]),
+        ];
+        const csv = rows.map((row) => row.map(escape).join(",")).join("\n");
+        const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `${ledger.customer.name || "party"}-ledger.csv`;
+        link.click();
+        URL.revokeObjectURL(url);
+    };
+
     const handleShareStatement = async () => {
         const c = ledger?.customer;
         if (!c || statementBusy) return;
@@ -453,6 +476,7 @@ export function PartyLedgerScreen({ kind, crud }: { kind: PartyKind; crud: Party
                                 showBalance={showBalance}
                                 balanceAvailable={balanceAvailable}
                                 onShowBalanceChange={setShowBalance}
+                                onExport={handleExportEntries}
                             />
 
                             {ledger && <LedgerSummaryChips summary={ledger.summary} kind={kind} />}

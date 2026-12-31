@@ -10,6 +10,7 @@ import {
   getOtpResendCooldownSeconds,
   hashOtp,
 } from "@/lib/password-reset";
+import { incrementAttempt, isAttemptLimited, requestIp } from "@/lib/attempt-limit";
 import {
   isStrongPassword,
   isValidEmail,
@@ -38,6 +39,11 @@ export async function POST(request: Request) {
 
   try {
     await dbConnect();
+    const ip = requestIp(request);
+    if (await isAttemptLimited("sign-up", ip)) {
+      return fail("Too many sign-up attempts. Please try again later.", 429);
+    }
+    await incrementAttempt("sign-up", ip);
 
     const existing = await UserModel.findOne({ email }).select("_id").lean();
     if (existing) {
@@ -51,7 +57,7 @@ export async function POST(request: Request) {
       role: "transporter",
       isVerified: false,
       isApproved: true, // self-serve SaaS: new accounts can sign in immediately
-    });
+    } as never) as unknown as { _id: { toString(): string } };
 
     // Each new sign-up gets its own company; all of its data is scoped by it.
     await ensureUserCompany(user._id.toString(), { fresh: true, companyName: fullName });

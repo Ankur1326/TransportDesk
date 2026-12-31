@@ -51,12 +51,15 @@ export async function POST(request: NextRequest) {
     const now = new Date();
     const consignment = await ConsignmentModel.create({
       ...parsed,
+      shipment: parsed.shipment
+        ? { ...parsed.shipment, packing: parsed.shipment.packing || undefined }
+        : undefined,
       // Server-controlled fields — never taken from the request body.
       companyId: auth.companyId,
       createdBy: auth.userId,
       status: "Booked",
       statusHistory: [{ status: "Booked", at: now, by: auth.userId, note: "" }],
-    });
+    } as never);
 
     // Build the PDF in the background so the first "open" is already instant.
     const cookieHeader = request.headers.get("cookie") ?? "";

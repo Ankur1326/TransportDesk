@@ -19,6 +19,7 @@ interface LedgerToolbarProps {
   /** Running balance needs the unfiltered, top-of-ledger list. */
   balanceAvailable: boolean;
   onShowBalanceChange: (next: boolean) => void;
+  onExport?: () => void;
 }
 
 const chip = (on: boolean) =>
@@ -29,7 +30,16 @@ const chip = (on: boolean) =>
       : "border-(--ledger-line) bg-(--ledger-card) text-neutral-600 hover:bg-(--ledger-surface) dark:text-neutral-300"
   );
 
-export function LedgerToolbar({ kind, value, active, onChange, showBalance, balanceAvailable, onShowBalanceChange }: LedgerToolbarProps) {
+export function LedgerToolbar({
+  kind,
+  value,
+  active,
+  onChange,
+  showBalance,
+  balanceAvailable,
+  onShowBalanceChange,
+  onExport,
+}: LedgerToolbarProps) {
   const cfg = PARTY_CONFIG[kind];
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -66,6 +76,15 @@ export function LedgerToolbar({ kind, value, active, onChange, showBalance, bala
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
+        {onExport && (
+          <button
+            type="button"
+            onClick={onExport}
+            className="h-9 rounded-lg border border-(--ledger-line) bg-(--ledger-card) px-3 text-xs font-medium text-neutral-600 hover:bg-(--ledger-surface)"
+          >
+            Export CSV
+          </button>
+        )}
         <div role="group" aria-label="Entry type" className="flex rounded-lg bg-(--ledger-surface) p-0.5 ring-1 ring-inset ring-(--ledger-line)">
           {cfg.typeFilters.map((t) => (
             <button

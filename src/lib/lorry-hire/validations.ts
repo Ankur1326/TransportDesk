@@ -246,21 +246,58 @@ const lorryHireBaseSchema = z.object({
   via: text(120),
 
   supplier: lorryHireSupplierSchema,
-  owner: lorryHireOwnerSchema.default({}),
-  driver: lorryHireDriverSchema.default({}),
+  owner: lorryHireOwnerSchema.default({
+    sameAsSupplier: false,
+    name: "",
+    mobile: "",
+    pan: "",
+    address: "",
+  }),
+  driver: lorryHireDriverSchema.default({
+    name: "",
+    mobile: "",
+    licenseNumber: "",
+    licenseExpiry: "",
+  }),
   truck: lorryHireTruckSchema,
-  insurance: lorryHireInsuranceSchema.default({}),
+  insurance: lorryHireInsuranceSchema.default({
+    company: "",
+    policyNumber: "",
+    validUpto: "",
+  }),
 
   /** Unit the items' weights are entered in. */
   weightUnit: z.enum(WEIGHT_UNITS).default("MTS"),
   items: z.array(lorryHireItemSchema).max(50, "A contract can list at most 50 consignments.").default([]),
 
-  freight: lorryHireFreightSchema.default({}),
+  freight: lorryHireFreightSchema.default({
+    rateMode: "Fixed",
+    rate: 0,
+    freightPaidBy: "Transporter",
+  }),
   charges: z.array(lorryChargeLineSchema).max(20, "Too many charge lines.").default([]),
-  tax: lorryHireTaxSchema.default({}),
-  shortage: lorryHireShortageSchema.default({}),
+  tax: lorryHireTaxSchema.default({
+    gstMode: "None",
+    gstRate: 0,
+    tdsMode: "Deduction",
+    tdsRate: 0,
+    tdsSection: "194C",
+    roundOff: false,
+  }),
+  shortage: lorryHireShortageSchema.default({
+    amount: 0,
+    quantity: 0,
+    unit: "KGS",
+    note: "",
+  }),
 
-  bank: lorryHireBankSchema.default({}),
+  bank: lorryHireBankSchema.default({
+    accountHolderName: "",
+    bankName: "",
+    accountNumber: "",
+    ifscCode: "",
+    upiId: "",
+  }),
 
   remarks: text(1000),
   internalNotes: text(1000),

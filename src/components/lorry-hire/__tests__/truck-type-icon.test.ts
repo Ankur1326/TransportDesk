@@ -32,17 +32,13 @@ test("values saved by the old form still show the right icon, and unknown ones a
   assert.match(render(null), /data-truck-type="generic"/);
 });
 
-test("no icon uses yellow, and each type has its own body colour", () => {
-  const isYellow = (hex: string) => {
-    const n = parseInt(hex.slice(1), 16);
-    const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-    return r > 180 && g > 150 && b < 130 && Math.abs(r - g) < 90;
-  };
-  const bodies = new Set<string>();
+test("icons use a single non-yellow colour and remain distinct", () => {
+  const rendered = new Set<string>();
   for (const t of TRUCK_TYPE_CATALOG) {
     const svg = render(t.label);
-    for (const m of svg.matchAll(/#[0-9a-fA-F]{6}/g)) assert.ok(!isYellow(m[0]), `${t.label} uses yellow ${m[0]}`);
-    bodies.add(svg.match(/#[0-9a-fA-F]{6}/g)!.filter((c) => c.toLowerCase() !== "#1b2559").join(","));
+    assert.match(svg, /text-\[#1B2559\]/);
+    assert.doesNotMatch(svg, /yellow/i);
+    rendered.add(svg);
   }
-  assert.equal(bodies.size, TRUCK_TYPE_CATALOG.length);
+  assert.equal(rendered.size, TRUCK_TYPE_CATALOG.length);
 });

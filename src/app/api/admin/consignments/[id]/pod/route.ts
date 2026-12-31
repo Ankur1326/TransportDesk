@@ -73,7 +73,7 @@ export async function POST(request: NextRequest, { params }: Ctx) {
     const now = new Date();
     const history: { status: string; at: Date; by: string; note: string }[] = [];
     const $set: Record<string, unknown> = {
-      podUrl: uploaded.secure_url,
+      podUrl: `/api/private-files/${uploaded.public_id}`,
       podPublicId: uploaded.public_id,
       podResourceType: uploaded.resource_type,
       podFileName: (file.name || `pod.${type.ext}`).slice(0, 120),

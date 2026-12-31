@@ -3,7 +3,7 @@ import { dropStaleModel } from "@/lib/model-guard";
 import bcrypt from "bcryptjs"
 import jwt from "jsonwebtoken"
 
-enum UserRole {
+export enum UserRole {
     transporter = 'transporter',
 }
 

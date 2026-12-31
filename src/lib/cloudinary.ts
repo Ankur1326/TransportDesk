@@ -29,7 +29,13 @@ export function uploadBuffer(
   configure();
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
-      { folder: opts.folder, public_id: opts.publicId, resource_type: "auto", overwrite: false },
+      {
+        folder: opts.folder,
+        public_id: opts.publicId,
+        resource_type: "auto",
+        overwrite: false,
+        type: "authenticated",
+      },
       (error, result) => (error || !result ? reject(error ?? new Error("Upload failed")) : resolve(result))
     );
     stream.end(buffer);
@@ -59,9 +65,28 @@ export function uploadPdf(buffer: Buffer, opts: { publicId: string }): Promise<U
   configure();
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
-      { public_id: opts.publicId, resource_type: "raw", overwrite: true, invalidate: true },
+      {
+        public_id: opts.publicId,
+        resource_type: "raw",
+        overwrite: true,
+        invalidate: true,
+        type: "authenticated",
+      },
       (error, result) => (error || !result ? reject(error ?? new Error("PDF upload failed")) : resolve(result))
     );
     stream.end(buffer);
+  });
+}
+
+export function authenticatedAssetUrl(
+  publicId: string,
+  resourceType: "image" | "raw" | "video" = "image"
+): string {
+  configure();
+  return cloudinary.url(publicId, {
+    resource_type: resourceType,
+    type: "authenticated",
+    sign_url: true,
+    secure: true,
   });
 }

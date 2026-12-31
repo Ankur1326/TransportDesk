@@ -11,6 +11,7 @@ import {
   canCredentialsSignIn,
   prepareGoogleAccountVerification,
 } from "@/lib/email-verification";
+import { incrementAttempt, isAttemptLimited, resetAttempts } from "@/lib/attempt-limit";
 
 /** Compared against when the email is unknown so response time doesn't reveal which emails exist. */
 const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", 10);
@@ -25,6 +26,14 @@ interface LeanUser {
     fullName?: string;
 }
 
+interface GoogleDbUser {
+    _id: { toString(): string };
+    password: string;
+    isVerified: boolean;
+    isApproved: boolean;
+    save(): Promise<unknown>;
+}
+
 export const authOptions: NextAuthOptions = {
     providers: [
         CredentialsProvider({
@@ -34,26 +43,36 @@ export const authOptions: NextAuthOptions = {
                 email: { label: "Email", type: "email" },
                 password: { label: "Password", type: "password" },
             },
-            async authorize(credentials): Promise<AuthUser | null> {
+            async authorize(credentials, req): Promise<AuthUser | null> {
                 const email = normalizeEmail(credentials?.email);
                 const password = credentials?.password;
                 if (!email || !password) throw new Error("InvalidCredentials");
 
                 await dbConnect();
+                const ip = req.headers?.get?.("x-forwarded-for")?.split(",")[0]?.trim()
+                    || req.headers?.get?.("x-real-ip")?.trim()
+                    || "unknown";
+                const signInKey = `email:${email}|ip:${ip}`;
+                if (await isAttemptLimited("sign-in", signInKey)) throw new Error("TooManyAttempts");
                 const user = await User.findOne({ email });
 
                 // Same error + similar timing for "no such user" and "wrong password".
                 if (!user) {
                     await bcrypt.compare(password, DUMMY_HASH);
+                    await incrementAttempt("sign-in", signInKey);
                     throw new Error("InvalidCredentials");
                 }
 
                 const passwordOk = await user.comparePassword(password);
-                if (!passwordOk) throw new Error("InvalidCredentials");
+                if (!passwordOk) {
+                    await incrementAttempt("sign-in", signInKey);
+                    throw new Error("InvalidCredentials");
+                }
                 if (!canCredentialsSignIn(user.isVerified)) throw new Error("EmailNotVerified");
 
                 // Only reveal approval state to someone who proved they own the account.
                 if (!user.isApproved) throw new Error("AccountNotApproved");
+                await resetAttempts("sign-in", signInKey);
 
                 return {
                     id: user._id.toString(),
@@ -92,7 +111,7 @@ export const authOptions: NextAuthOptions = {
 
             try {
                 await dbConnect();
-                let dbUser = await User.findOne({ email });
+                let dbUser = (await User.findOne({ email })) as unknown as GoogleDbUser | null;
 
                 if (!dbUser) {
                     dbUser = await User.create({
@@ -104,7 +123,7 @@ export const authOptions: NextAuthOptions = {
                         role: "transporter",
                         isVerified: true,
                         isApproved: true,
-                    });
+                    } as never) as unknown as GoogleDbUser;
                     // Every new account gets its own company (tenant).
                     await ensureUserCompany(dbUser._id.toString(), { fresh: true });
                 } else if (!dbUser.isVerified) {
@@ -114,7 +133,7 @@ export const authOptions: NextAuthOptions = {
                     await dbUser.save();
                 }
 
-                if (!dbUser.isApproved) return "/sign-in?error=AccountNotApproved";
+                if (!dbUser?.isApproved) return "/sign-in?error=AccountNotApproved";
                 return true;
             } catch (error) {
                 console.error("Google sign-in failed:", error);

@@ -51,7 +51,12 @@ export async function servePdf(
       const stored = freshPdfUrl(opts.doc as never, opts.variant, currentSourceUpdatedAt);
       if (stored) {
         if (opts.redirectCached === false) {
-          const response = await fetch(stored, { cache: "no-store" });
+          const response = await fetch(stored, {
+            cache: "no-store",
+            headers: stored.startsWith("/")
+              ? { cookie: request.headers.get("cookie") ?? "" }
+              : undefined,
+          });
           if (!response.ok) throw new Error(`Cached PDF request failed with HTTP ${response.status}.`);
           const pdf = Buffer.from(await response.arrayBuffer());
           return new NextResponse(new Uint8Array(pdf), {

@@ -53,6 +53,7 @@ export async function POST(request: NextRequest, { params }: Context) {
       folder: `fleet/${auth.companyId}/vehicles/${id}`,
       publicId: randomUUID(),
     });
+    const privateFileUrl = `/api/private-files/${uploaded.public_id}?type=${uploaded.resource_type === "raw" ? "raw" : "image"}`;
 
     let previousPublicId = "";
     let previousResourceType = "image";
@@ -62,24 +63,24 @@ export async function POST(request: NextRequest, { params }: Context) {
       if (document) {
         previousPublicId = document.filePublicId;
         previousResourceType = document.fileUrl.includes("/raw/upload/") ? "raw" : "image";
-        document.fileUrl = uploaded.secure_url;
+        document.fileUrl = privateFileUrl;
         document.filePublicId = uploaded.public_id;
       } else {
-        vehicle.set(`documents.${key}`, { fileUrl: uploaded.secure_url, filePublicId: uploaded.public_id });
+        vehicle.set(`documents.${key}`, { fileUrl: privateFileUrl, filePublicId: uploaded.public_id });
       }
     } else {
       const document = vehicle.otherDocuments.find((entry) => String(entry._id) === documentId);
       if (!document) return fail("Other document not found.", 404);
       previousPublicId = document.filePublicId;
       previousResourceType = document.fileUrl.includes("/raw/upload/") ? "raw" : "image";
-      document.fileUrl = uploaded.secure_url;
+      document.fileUrl = privateFileUrl;
       document.filePublicId = uploaded.public_id;
     }
     await vehicle.save();
     if (previousPublicId && previousPublicId !== uploaded.public_id) {
       await destroyAsset(previousPublicId, previousResourceType);
     }
-    return NextResponse.json({ success: true, data: { fileUrl: uploaded.secure_url, filePublicId: uploaded.public_id } });
+    return NextResponse.json({ success: true, data: { fileUrl: privateFileUrl, filePublicId: uploaded.public_id } });
   } catch (error) {
     if (uploaded) await destroyAsset(uploaded.public_id, uploaded.resource_type);
     console.error("Fleet document upload failed:", error);

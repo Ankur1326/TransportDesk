@@ -84,9 +84,10 @@ export async function buildAndStorePdf(kind: PdfKind, opts: BuildPdfOptions): Pr
     try {
       const publicId = `${kind.folder}/${opts.companyId}/${opts.id}-${opts.variant}.pdf`;
       const up = await uploadPdf(pdf, { publicId });
+      const privateUrl = `/api/private-files/${up.public_id}?type=raw`;
       await kind.model.updateOne(
         { _id: opts.id, companyId: opts.companyId },
-        { $set: { [`pdfCache.${opts.variant}`]: { url: up.secure_url, publicId: up.public_id, sourceUpdatedAt } } },
+        { $set: { [`pdfCache.${opts.variant}`]: { url: privateUrl, publicId: up.public_id, sourceUpdatedAt } } },
         { timestamps: false }
       );
     } catch (error) {
