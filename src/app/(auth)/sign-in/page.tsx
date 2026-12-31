@@ -104,6 +104,14 @@ function SignInForm() {
                     onChange={(e) => setPassword(e.target.value)}
                     error={fieldErrors.password}
                 />
+                <div className="-mt-2 text-right">
+                    <Link
+                        href="/forgot-password"
+                        className="focus-ring rounded text-body-sm font-medium text-brand-700 hover:underline"
+                    >
+                        Forgot password?
+                    </Link>
+                </div>
 
                 <Button type="submit" size="lg" isLoading={submitting} className="w-full">
                     {submitting ? "Signing in…" : "Sign in"}
