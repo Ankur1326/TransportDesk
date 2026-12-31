@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { ComponentType, ReactNode } from "react";
 import { ArrowLeft, Loader2, Printer, RefreshCw } from "@/components/icons";
 import { Button } from "@/components/Button"
+import { TransportTermsPage } from "@/components/print/TransportTermsPage";
 import { computeBillingTotals } from "@/lib/calculations/billing";
 import { amountToWords } from "@/lib/numberToWords";
 import { useCompanySettings } from "@/hooks/useCompanySettings";
@@ -793,6 +794,7 @@ export function LorryCopy(props: LorryCopyProps) {
 export function PrintPreview({ values, onClose }: PrintPreviewProps) {
   // Which copies the user wants printed — all four are selected by default.
   const [selectedCopies, setSelectedCopies] = useState<Set<CopyName>>(new Set(DEFAULT_SELECTED_COPIES));
+  const [attachTerms, setAttachTerms] = useState(true);
   const { settings, isLoading, error, reload } = useCompanySettings();
 
   function toggleCopy(name: CopyName) {
@@ -849,6 +851,14 @@ export function PrintPreview({ values, onClose }: PrintPreviewProps) {
           <button type="button" className="lr-copy-quick-action" onClick={selectNone}>
             None
           </button>
+          <label className="lr-copy-option border border-neutral-300 bg-white px-2.5 py-1.5">
+            <input
+              type="checkbox"
+              checked={attachTerms}
+              onChange={(event) => setAttachTerms(event.target.checked)}
+            />
+            <span>Include terms &amp; conditions</span>
+          </label>
         </div>
 
         <Button variant="primary" size="sm" onClick={() => window.print()} disabled={!hasSelection || isLoading || Boolean(error)}>
@@ -873,16 +883,20 @@ export function PrintPreview({ values, onClose }: PrintPreviewProps) {
             </Button>
           </div>
         ) : hasSelection ? (
-          copiesToRender.map((name) => (
-            <LorryCopy
-              key={name}
-              values={values}
-              copyName={name}
-              company={settings}
-              lrFormat={settings.lrFormat}
-            />
-            // {/* </div> */}
-          ))
+          <>
+            {copiesToRender.map((name) => (
+              <LorryCopy
+                key={name}
+                values={values}
+                copyName={name}
+                company={settings}
+                lrFormat={settings.lrFormat}
+              />
+            ))}
+            {attachTerms && (
+              <TransportTermsPage companyCity={settings.city} orientation="landscape" />
+            )}
+          </>
         ) : (
           <div className="lr-no-selection print:hidden">
             Select at least one copy above to preview and print it.

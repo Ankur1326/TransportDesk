@@ -60,15 +60,6 @@ function readDraft(): BillingFormValues | null {
   }
 }
 
-function timeAgoLabel(date: Date | null): string {
-  if (!date) return "";
-  const seconds = Math.max(0, Math.round((Date.now() - date.getTime()) / 1000));
-  if (seconds < 5) return "Draft saved just now";
-  if (seconds < 60) return `Draft saved ${seconds}s ago`;
-  const minutes = Math.round(seconds / 60);
-  return `Draft saved ${minutes} min${minutes === 1 ? "" : "s"} ago`;
-}
-
 function TransportBillingForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -77,8 +68,6 @@ function TransportBillingForm() {
 
   const [draftBanner, setDraftBanner] = useState<BillingFormValues | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
-  const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
-  const [, forceTick] = useState(0);
   const [recordId, setRecordId] = useState<string | null>(editId);
   const [isLoadingRecord, setIsLoadingRecord] = useState(Boolean(editId));
   const initialNumberRef = useRef(generateConsignmentNumber());
@@ -179,19 +168,12 @@ function TransportBillingForm() {
     if (existing) setDraftBanner(existing);
   }, [editId]);
 
-  // Re-render the "Draft saved Xs ago" label periodically.
-  useEffect(() => {
-    const interval = setInterval(() => forceTick((n) => n + 1), 5000);
-    return () => clearInterval(interval);
-  }, []);
-
   // Autosave to localStorage, debounced.
   useEffect(() => {
     const subscription = watch((values) => {
       const handle = setTimeout(() => {
         try {
           window.localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(values));
-          setLastSavedAt(new Date());
         } catch {
           // Storage may be unavailable (private browsing, quota) — fail silently, autosave is a convenience.
         }
@@ -205,7 +187,6 @@ function TransportBillingForm() {
   const cacheDraftLocally = (values: BillingFormValues) => {
     saveConsignmentNumber(values.consignmentNumber);
     window.localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(values));
-    setLastSavedAt(new Date());
   };
 
   /** Creates the consignment on first save, updates it on every save after that. */
@@ -227,19 +208,6 @@ function TransportBillingForm() {
     }
     return saved;
   };
-
-  const onSaveDraft = handleSubmit(
-    async (values) => {
-      cacheDraftLocally(values);
-      try {
-        await persistToBackend(values);
-        toast.success(`Draft saved — Consignment No: ${values.consignmentNumber}`);
-      } catch (error) {
-        toast.error(getApiErrorMessage(error, "Couldn't save the draft. It's cached locally — try again shortly."));
-      }
-    },
-    () => toast.error("Please fix the highlighted fields before saving.")
-  );
 
   const onSaveAndPrint = handleSubmit(
     async (values) => {
@@ -464,8 +432,6 @@ function TransportBillingForm() {
           <FormActionsBar
             isDirty={isDirty}
             isSubmitting={isSubmitting}
-            draftSavedLabel={timeAgoLabel(lastSavedAt)}
-            onSaveDraft={onSaveDraft}
             onSaveAndPrint={onSaveAndPrint}
             onPreview={() => setPreviewOpen(true)}
             onReset={onReset}

@@ -181,6 +181,7 @@ export function ConsignmentDetailsModal({
   consignment,
   onClose,
 }: {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   consignment: any | null;
   onClose: () => void;
 }) {
@@ -202,7 +203,8 @@ export function ConsignmentDetailsModal({
 
   const c = consignment;
   const charges = c.charges as Record<string, number> | undefined;
-  const chargesTotal = sumCharges(charges);
+  const chargesHidden = c.charges?.printHidden === true;
+  const chargesTotal = chargesHidden ? 0 : sumCharges(charges);
   const from: LocationDetails = c.from ?? {};
   const to: LocationDetails = c.to ?? {};
   const consignor: PartyDetails = c.consignor ?? {};
@@ -286,7 +288,9 @@ export function ConsignmentDetailsModal({
 
             <div className="rounded-xl bg-white px-4 py-2.5 text-right shadow-sm ring-1 ring-neutral-100">
               <div className="text-caption uppercase tracking-wide text-neutral-400">Total Amount</div>
-              <div className="text-h4 font-bold text-neutral-900">{formatINR(chargesTotal)}</div>
+              <div className="text-h4 font-bold text-neutral-900">
+                {chargesHidden ? "Freight: To be billed" : formatINR(chargesTotal)}
+              </div>
             </div>
           </div>
 
@@ -416,30 +420,34 @@ export function ConsignmentDetailsModal({
 
           {/* Charges — itemized with a highlighted total */}
           <SectionShell title="Charges" icon={<Receipt className="h-3.5 w-3.5" aria-hidden="true" />}>
-            <div className="divide-y divide-neutral-100">
-              {[
-                ["Freight", charges?.freight],
-                ["Local Godown Charges", charges?.localGodownCharges],
-                ["Unloading Charge", charges?.unloadingCharge],
-                ["Loading Charge", charges?.loadingCharge],
-                ["COD Charges", charges?.codCharges],
-                ["Statistical Charges", charges?.statisticalCharges],
-                ["Local Collection Charges", charges?.localCollectionCharges],
-              ].map(([label, value]) => (
-                <div key={label as string} className="flex items-center justify-between py-2 text-body-sm">
-                  <span className="text-neutral-500">{label}</span>
-                  <span className="font-medium text-neutral-800">{formatINR(value as number)}</span>
+            {chargesHidden ? (
+              <p className="py-4 text-body-sm font-medium text-neutral-700">Freight: To be billed</p>
+            ) : (
+              <div className="divide-y divide-neutral-100">
+                {[
+                  ["Freight", charges?.freight],
+                  ["Local Godown Charges", charges?.localGodownCharges],
+                  ["Unloading Charge", charges?.unloadingCharge],
+                  ["Loading Charge", charges?.loadingCharge],
+                  ["COD Charges", charges?.codCharges],
+                  ["Statistical Charges", charges?.statisticalCharges],
+                  ["Local Collection Charges", charges?.localCollectionCharges],
+                ].map(([label, value]) => (
+                  <div key={label as string} className="flex items-center justify-between py-2 text-body-sm">
+                    <span className="text-neutral-500">{label}</span>
+                    <span className="font-medium text-neutral-800">{formatINR(value as number)}</span>
+                  </div>
+                ))}
+                <div className="flex items-center justify-between py-2 text-body-sm">
+                  <span className="text-neutral-500">Tax</span>
+                  <span className="font-medium text-neutral-800">{taxLabel(tax)}</span>
                 </div>
-              ))}
-              <div className="flex items-center justify-between py-2 text-body-sm">
-                <span className="text-neutral-500">Tax</span>
-                <span className="font-medium text-neutral-800">{taxLabel(tax)}</span>
+                <div className="flex items-center justify-between pt-3 text-body-sm">
+                  <span className="font-semibold text-neutral-900">Total</span>
+                  <span className="text-h4 font-bold text-brand-700">{formatINR(chargesTotal)}</span>
+                </div>
               </div>
-              <div className="flex items-center justify-between pt-3 text-body-sm">
-                <span className="font-semibold text-neutral-900">Total</span>
-                <span className="text-h4 font-bold text-brand-700">{formatINR(chargesTotal)}</span>
-              </div>
-            </div>
+            )}
           </SectionShell>
 
           {/* Payment + Insurance side by side */}

@@ -67,6 +67,7 @@ export interface ICharges {
     codCharges: number;
     statisticalCharges: number;
     localCollectionCharges: number;
+    printHidden: boolean;
     chargeLines?: ChargeLine[];
 }
 
@@ -254,6 +255,7 @@ const chargesSchema = new Schema<ICharges>(
         codCharges: { type: Number, default: 0, min: 0 },
         statisticalCharges: { type: Number, default: 0, min: 0 },
         localCollectionCharges: { type: Number, default: 0, min: 0 },
+        printHidden: { type: Boolean, default: false },
         chargeLines: {
             type: [new Schema<ChargeLine>(
                 {

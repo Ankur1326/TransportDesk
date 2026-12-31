@@ -105,7 +105,7 @@ export const billingFormSchema = z.object({
     branch: z.string().trim().optional().or(z.literal("")),
     deliveryBranch: z.string().trim().optional().or(z.literal("")),
     route: z.string().trim().optional().or(z.literal("")),
-    expectedDeliveryDate: z.string().optional().or(z.literal("")),
+    expectedDeliveryDate: z.string().optional().or(z.literal("").or(z.null())),
   }),
 
   charges: z.object({
