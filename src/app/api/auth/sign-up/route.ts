@@ -1,6 +1,15 @@
 import dbConnect from "@/lib/db";
 import UserModel from "@/models/User";
 import { ensureUserCompany } from "@/lib/company-provision";
+import EmailVerificationModel from "@/models/EmailVerification";
+import { sendMail } from "@/lib/mail/mailer";
+import { emailVerificationTemplate } from "@/lib/mail/templates/email-verification";
+import {
+  generateOtp,
+  getOtpExpiryMinutes,
+  getOtpResendCooldownSeconds,
+  hashOtp,
+} from "@/lib/password-reset";
 import {
   isStrongPassword,
   isValidEmail,
@@ -31,9 +40,7 @@ export async function POST(request: Request) {
     await dbConnect();
 
     const existing = await UserModel.findOne({ email }).select("_id").lean();
-    console.log("existing: ", existing)
     if (existing) {
-      console.log("An account with this email already exists. Try signing in instead")
       return fail("An account with this email already exists. Try signing in instead.", 409, "email");
     }
 
@@ -42,17 +49,55 @@ export async function POST(request: Request) {
       password, // hashed by the model's pre-save hook
       fullName,
       role: "transporter",
-      isVerified: true,
+      isVerified: false,
       isApproved: true, // self-serve SaaS: new accounts can sign in immediately
     });
 
     // Each new sign-up gets its own company; all of its data is scoped by it.
     await ensureUserCompany(user._id.toString(), { fresh: true, companyName: fullName });
 
+    const otp = generateOtp();
+    const otpExpiryMinutes = getOtpExpiryMinutes();
+    const otpExpiresAt = new Date(Date.now() + otpExpiryMinutes * 60_000);
+    const resendAvailableAt = new Date(
+      Date.now() + getOtpResendCooldownSeconds() * 1_000
+    );
+
+    await EmailVerificationModel.create({
+      email,
+      otpHash: hashOtp(otp),
+      otpExpiresAt,
+      expiresAt: otpExpiresAt,
+      resendAvailableAt,
+      attempts: 0,
+    });
+
+    const template = emailVerificationTemplate(otp, otpExpiryMinutes);
+    try {
+      await sendMail({
+        to: email,
+        subject: template.subject,
+        text: template.text,
+        html: template.html,
+      });
+    } catch (error) {
+      await EmailVerificationModel.deleteOne({ email });
+      console.error("Sign-up verification email failed:", error instanceof Error ? error.message : error);
+      return Response.json(
+        {
+          success: false,
+          email,
+          message: "Your account was created, but we couldn't send the verification email. Please request a new code.",
+        },
+        { status: 502 }
+      );
+    }
+
     return Response.json(
       {
         success: true,
-        message: "Account created successfully.",
+        email,
+        message: "Account created. Check your email for a verification code.",
       },
       { status: 201 }
     );

@@ -7,6 +7,10 @@ import dbConnect from "@/lib/db";
 import User from "@/models/User";
 import { normalizeEmail } from "@/lib/auth-config";
 import { ensureUserCompany } from "@/lib/company-provision";
+import {
+  canCredentialsSignIn,
+  prepareGoogleAccountVerification,
+} from "@/lib/email-verification";
 
 /** Compared against when the email is unknown so response time doesn't reveal which emails exist. */
 const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", 10);
@@ -46,6 +50,7 @@ export const authOptions: NextAuthOptions = {
 
                 const passwordOk = await user.comparePassword(password);
                 if (!passwordOk) throw new Error("InvalidCredentials");
+                if (!canCredentialsSignIn(user.isVerified)) throw new Error("EmailNotVerified");
 
                 // Only reveal approval state to someone who proved they own the account.
                 if (!user.isApproved) throw new Error("AccountNotApproved");
@@ -102,6 +107,11 @@ export const authOptions: NextAuthOptions = {
                     });
                     // Every new account gets its own company (tenant).
                     await ensureUserCompany(dbUser._id.toString(), { fresh: true });
+                } else if (!dbUser.isVerified) {
+                    const verificationUpdate = prepareGoogleAccountVerification();
+                    dbUser.password = verificationUpdate.password;
+                    dbUser.isVerified = verificationUpdate.isVerified;
+                    await dbUser.save();
                 }
 
                 if (!dbUser.isApproved) return "/sign-in?error=AccountNotApproved";

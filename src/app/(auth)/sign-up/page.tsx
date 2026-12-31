@@ -4,7 +4,6 @@ import axios from "axios";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
-import { signIn } from "next-auth/react";
 import { AuthAlert, AuthShell } from "@/components/auth/AuthShell";
 import { GOOGLE_AUTH_ENABLED, GoogleButton, OrDivider } from "@/components/auth/GoogleButton";
 import { PasswordField } from "@/components/auth/PasswordField";
@@ -55,19 +54,16 @@ export default function Page() {
                 password,
             });
 
-            // Sign them straight in so there's no second login step.
-            const result = await signIn("credentials", { redirect: false, email: normalized, password });
-            if (result?.error) {
-                router.replace("/sign-in?registered=1");
-                return;
-            }
-            router.replace("/admin/dashboard");
-            router.refresh();
+            router.replace(`/verify-email?email=${encodeURIComponent(data.email || normalized)}`);
         } catch (error) {
             const payload = axios.isAxiosError(error)
-                ? (error.response?.data as { message?: string; field?: string } | undefined)
+                ? (error.response?.data as { message?: string; field?: string; email?: string } | undefined)
                 : undefined;
             const message = payload?.message || "Something went wrong. Please try again.";
+            if (payload?.email) {
+                router.replace(`/verify-email?email=${encodeURIComponent(payload.email)}`);
+                return;
+            }
             if (payload?.field === "email" || payload?.field === "password") {
                 setErrors({ [payload.field]: message });
             } else {

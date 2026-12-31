@@ -21,9 +21,10 @@ function SignInForm() {
     const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
     // Seed from the URL so redirects like ?error=AccountNotApproved show a message.
     const [formError, setFormError] = useState<string | null>(authErrorMessage(params.get("error")));
+    const [verificationEmail, setVerificationEmail] = useState<string | null>(null);
     const [submitting, setSubmitting] = useState(false);
 
-    const justRegistered = params.get("registered") === "1";
+    const justVerified = params.get("verified") === "1";
 
     async function onSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -43,6 +44,7 @@ function SignInForm() {
 
             if (result?.error) {
                 setFormError(authErrorMessage(result.error));
+                setVerificationEmail(result.error === "EmailNotVerified" ? normalized : null);
                 return;
             }
 
@@ -71,8 +73,23 @@ function SignInForm() {
             }
         >
             <div className="space-y-4">
-                {justRegistered && <AuthAlert tone="success">Account created. Sign in to get started.</AuthAlert>}
-                {formError && <AuthAlert>{formError}</AuthAlert>}
+                {justVerified && <AuthAlert tone="success">Email verified. Sign in to get started.</AuthAlert>}
+                {formError && (
+                    <AuthAlert>
+                        {formError}
+                        {verificationEmail && (
+                            <>
+                                {" "}
+                                <Link
+                                    href={`/verify-email?email=${encodeURIComponent(verificationEmail)}`}
+                                    className="font-semibold underline"
+                                >
+                                    Verify your email
+                                </Link>
+                            </>
+                        )}
+                    </AuthAlert>
+                )}
             </div>
 
             {GOOGLE_AUTH_ENABLED && (

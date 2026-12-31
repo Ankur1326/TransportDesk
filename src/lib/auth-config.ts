@@ -38,6 +38,7 @@ export function safeCallbackUrl(value: string | null | undefined, fallback = "/a
 /** Maps NextAuth / our own error codes to user-facing copy. */
 export const AUTH_ERROR_MESSAGES: Record<string, string> = {
   AccountNotApproved: "Your account is waiting for approval. We'll let you know once it's active.",
+  EmailNotVerified: "Verify your email address before signing in.",
   InvalidCredentials: "Incorrect email or password.",
   CredentialsSignin: "Incorrect email or password.",
   AccessDenied: "Access denied. Please use a different account.",
