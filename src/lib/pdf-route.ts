@@ -1,6 +1,7 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 
 import { ChromiumUnavailableError, SheetLoadError } from "@/lib/lr-pdf";
+import { authenticatedAssetUrl } from "@/lib/cloudinary";
 import { buildAndStorePdf, pdfRenderBaseUrl, type PdfKind } from "@/lib/pdf-cache";
 import { freshPdfUrl, type PdfCacheEntry } from "@/lib/pdf-url";
 
@@ -51,12 +52,10 @@ export async function servePdf(
       const stored = freshPdfUrl(opts.doc as never, opts.variant, currentSourceUpdatedAt);
       if (stored) {
         if (opts.redirectCached === false) {
-          const response = await fetch(stored, {
-            cache: "no-store",
-            headers: stored.startsWith("/")
-              ? { cookie: request.headers.get("cookie") ?? "" }
-              : undefined,
-          });
+          // Public-link visitors have no session, so read the file from Cloudinary directly.
+          const publicId = opts.doc.pdfCache?.[opts.variant]?.publicId;
+          const source = publicId && stored.startsWith("/") ? authenticatedAssetUrl(publicId, "raw") : stored;
+          const response = await fetch(source, { cache: "no-store" });
           if (!response.ok) throw new Error(`Cached PDF request failed with HTTP ${response.status}.`);
           const pdf = Buffer.from(await response.arrayBuffer());
           return new NextResponse(new Uint8Array(pdf), {
@@ -69,12 +68,13 @@ export async function servePdf(
             },
           });
         }
-        return NextResponse.redirect(stored, 302);
+        return NextResponse.redirect(new URL(stored, request.url), 302);
       }
     }
 
     const buildOptions = {
       id: opts.id,
+      defer: after,
       companyId: opts.companyId,
       variant: opts.variant,
       sheetQuery: opts.sheetQuery,

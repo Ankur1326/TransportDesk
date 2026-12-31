@@ -58,6 +58,8 @@ export interface BuildPdfOptions {
   sheetPath?: string;
   baseUrl: string;
   cookieHeader: string;
+  /** Runs the upload later, so the caller gets the PDF without waiting for it. */
+  defer?: (task: () => Promise<void>) => void;
 }
 
 /** Renders the sheet, stores the PDF and records it on the document. Returns the PDF bytes. */
@@ -81,6 +83,7 @@ export async function buildAndStorePdf(kind: PdfKind, opts: BuildPdfOptions): Pr
   });
 
   if (isCloudinaryConfigured() && sourceUpdatedAt) {
+    const store = async () => {
     try {
       const publicId = `${kind.folder}/${opts.companyId}/${opts.id}-${opts.variant}.pdf`;
       const up = await uploadPdf(pdf, { publicId });
@@ -94,6 +97,9 @@ export async function buildAndStorePdf(kind: PdfKind, opts: BuildPdfOptions): Pr
       // Storing is an optimisation — the caller still gets the PDF.
       console.error(`${kind.label} PDF: couldn't store the PDF`, error);
     }
+    };
+    if (opts.defer) opts.defer(store);
+    else await store();
   }
   return pdf;
 }

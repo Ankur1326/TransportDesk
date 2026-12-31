@@ -9,8 +9,11 @@ export function openLrPdf(
   opts?: { copies?: string | readonly string[]; variant?: string }
 ): void {
   openStoredPdf(item, {
-    routePath: lrPdfPath(item._id, opts?.copies as never),
-    label: "LR",
+    // Same query (copies) as the PDF route, pointed at the HTML sheet.
+    viewPath: lrPdfPath(item._id, opts?.copies as never)
+      .replace(/^.*\/pdf/, `/admin/lr/${encodeURIComponent(item._id)}`)
+      .replace(/(\?|$)/, "?toolbar=1&")
+      .replace(/&$/, ""),
     variant: opts?.variant,
   });
 }

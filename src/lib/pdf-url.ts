@@ -21,33 +21,33 @@ export function freshPdfUrl(
   return toMs(entry.sourceUpdatedAt) === toMs(item.updatedAt) ? entry.url : null;
 }
 
+/**
+ * Opens a document for viewing in a new tab.
+ *  - Stored PDF is current -> opens that file.
+ *  - Otherwise             -> opens the HTML sheet, which needs no Chromium and
+ *    has a "Print / Save as PDF" button.
+ */
+export function openStoredPdf(
+  item: PdfCacheItem,
+  opts: { viewPath: string; variant?: string }
+): void {
+  const stored = freshPdfUrl(item, opts.variant ?? "default");
+  window.open(stored ?? opts.viewPath, "_blank", "noopener");
+}
+
 const placeholder = (label: string) => `<!doctype html><meta charset="utf-8"><title>Opening ${label}…</title>
 <style>html,body{height:100%;margin:0;background:#323639;color:#e5e7eb;font:15px system-ui,sans-serif;display:grid;place-items:center}
 .s{width:30px;height:30px;border:3px solid #6b7280;border-top-color:#fff;border-radius:50%;animation:r .8s linear infinite;margin:0 auto 12px}
 @keyframes r{to{transform:rotate(360deg)}}</style>
 <div style="text-align:center"><div class="s"></div>Preparing your ${label}…</div>`;
 
-/**
- * Opens a document's PDF in a new tab.
- *  - Stored PDF is current  -> opens that file directly (instant, no server work).
- *  - Otherwise              -> opens the tab immediately with a spinner (so the
- *    popup blocker is satisfied), then points it at `routePath`, which builds
- *    and stores the PDF once; later opens are instant.
- */
-export function openStoredPdf(
-  item: PdfCacheItem,
-  opts: { routePath: string; label: string; variant?: string }
-): void {
-  const stored = freshPdfUrl(item, opts.variant ?? "default");
-  if (stored) {
-    window.open(stored, "_blank", "noopener");
-    return;
-  }
+/** Opens a PDF that is built on request: a spinner tab first, then the file. */
+export function openRoutePdf(routePath: string, label: string): void {
   const tab = window.open("", "_blank");
   if (!tab) return;
   try {
-    tab.document.write(placeholder(opts.label));
+    tab.document.write(placeholder(label));
     tab.document.close();
   } catch { /* cross-origin edge case: just navigate */ }
-  tab.location.href = opts.routePath;
+  tab.location.href = routePath;
 }

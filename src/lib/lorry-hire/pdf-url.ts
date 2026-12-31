@@ -6,7 +6,7 @@ export const lorryHirePdfPath = (id: string, opts?: { download?: boolean }) =>
 
 /** Opens a contract's PDF in a new tab — instant when a current stored copy exists (see openStoredPdf). */
 export const openLorryHirePdf = (contract: PdfCacheItem) =>
-  openStoredPdf(contract, { routePath: lorryHirePdfPath(contract._id), label: "contract" });
+  openStoredPdf(contract, { viewPath: `/admin/lhc/${encodeURIComponent(contract._id)}?toolbar=1` });
 
 const placeholder = `<!doctype html><meta charset="utf-8"><title>Preparing contract…</title>
 <style>html,body{height:100%;margin:0;background:#323639;color:#e5e7eb;font:15px system-ui,sans-serif;display:grid;place-items:center}

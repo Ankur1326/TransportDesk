@@ -1,4 +1,4 @@
-import { openStoredPdf } from "@/lib/pdf-url";
+import { openRoutePdf } from "@/lib/pdf-url";
 import type { LedgerFilterState } from "@/redux/slices/ledgerSlice";
 import { PARTY_CONFIG, type PartyKind } from "@/lib/ledger/party-kind";
 
@@ -21,7 +21,7 @@ export function statementPdfPath(
 
 /** Opens the statement in a new tab (spinner first, then the PDF). Statements are built fresh, never stored. */
 export const openStatementPdf = (customerId: string, range: StatementRange, kind: PartyKind = "customer") =>
-  openStoredPdf({ _id: customerId }, { routePath: statementPdfPath(customerId, range, { kind }), label: "statement" });
+  openRoutePdf(statementPdfPath(customerId, range, { kind }), "statement");
 
 /** 10-digit Indian mobile -> 91XXXXXXXXXX for wa.me; null when it can't be a number. */
 export function whatsappNumber(mobile: string | null | undefined): string | null {

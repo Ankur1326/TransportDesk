@@ -5,7 +5,8 @@ const nextConfig: NextConfig = {
   // bundle and make sure the compressed Chromium binary ships with the route.
   serverExternalPackages: ["@sparticuz/chromium", "puppeteer-core"],
   outputFileTracingIncludes: {
-    "/api/admin/consignments/*/pdf": ["./node_modules/@sparticuz/chromium/bin/**"],
+    "/api/admin/**": ["./node_modules/@sparticuz/chromium/bin/**"],
+    "/b/*": ["./node_modules/@sparticuz/chromium/bin/**"],
   },
   // The old single-company marketing pages no longer exist; keep their links working.
   async redirects() {

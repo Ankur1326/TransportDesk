@@ -67,13 +67,27 @@ async function launch(): Promise<Browser> {
     if (fontUrl) await installExtraFont(fontUrl);
 
     return await puppeteer.launch({
-      args: await puppeteer.defaultArgs({ args: chromium.args, headless: "shell" }),
+      // --single-process crashes when isolated contexts are opened and closed.
+      args: await puppeteer.defaultArgs({
+        args: chromium.args.filter((a) => a !== "--single-process"),
+        headless: "shell",
+      }),
       executablePath,
       headless: "shell",
     });
   } catch (error) {
     throw new ChromiumUnavailableError(error);
   }
+}
+
+// One Chromium per server instance: starting it is the slowest step.
+let shared: Promise<Browser> | null = null;
+
+async function getBrowser(): Promise<Browser> {
+  const current = await shared?.catch(() => null);
+  if (current?.connected) return current;
+  shared = launch();
+  return shared;
 }
 
 function parseCookieHeader(header: string, url: string) {
@@ -97,9 +111,11 @@ export async function renderPageToPdf(opts: {
   url: string;
   cookieHeader: string;
 }): Promise<Buffer> {
-  const browser = await launch();
+  const browser = await getBrowser();
+  // A separate context per render, so one user's cookies never reach another's.
+  const context = await browser.createBrowserContext();
   try {
-    const page = await browser.newPage();
+    const page = await context.newPage();
     const origin = new URL(opts.url).origin;
 
     const cookies = parseCookieHeader(opts.cookieHeader, origin);
@@ -110,7 +126,7 @@ export async function renderPageToPdf(opts: {
     await page.setJavaScriptEnabled(false);
 
     const response = await page.goto(opts.url, {
-      waitUntil: "networkidle0",
+      waitUntil: "load", // networkidle0 adds at least 500 ms of idle waiting
       timeout: PAGE_TIMEOUT_MS,
     });
     const status = response?.status() ?? 0;
@@ -132,6 +148,6 @@ export async function renderPageToPdf(opts: {
     });
     return Buffer.from(pdf);
   } finally {
-    await browser.close().catch(() => undefined);
+    await context.close().catch(() => undefined);
   }
 }
