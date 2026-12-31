@@ -383,7 +383,7 @@ export default function BookingsPage() {
     copyDetails: (r) => copyText(summaryText(r), "Details copied."),
     viewDetails: setViewTarget,
     printCopies,
-    pdfAllCopies: (r) => openLrPdf(r, { copies: LR_STANDARD_COPIES, variant: "all" }),
+    pdfAllCopies: (r) => openLrPdf(r, { copies: LR_STANDARD_COPIES }),
     setStatus: (r, s) => void setStatus(r, s),
     cancel: setCancelTarget,
     remove: setDeleteTarget,
