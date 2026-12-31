@@ -356,7 +356,7 @@ export default function BookingsPage() {
     podReceive: (r) => setPodDialog({ row: r, mode: "receive" }),
     podSubmit: (r) => setPodDialog({ row: r, mode: "submit" }),
     podRollback: setPodRollbackTarget,
-    share: setShareTarget,
+    download: setShareTarget,
     shareWhatsApp: (r) => {
       const tab = window.open("about:blank", "_blank");
       if (!tab) {
@@ -544,7 +544,10 @@ export default function BookingsPage() {
 
       <ConsignmentDetailsModal consignment={viewTarget as never} onClose={() => setViewTarget(null)} />
       <AccountModal row={accountTarget} onClose={() => setAccountTarget(null)} onSave={savePayment} />
-      <ShareDialog row={shareTarget} onClose={() => setShareTarget(null)} />
+      <ShareDialog
+        row={shareTarget}
+        onClose={() => setShareTarget(null)}
+      />
       <CancelDialog row={cancelTarget} onClose={() => setCancelTarget(null)} onConfirm={confirmCancel} />
 
       <PodDialog target={podDialog} onClose={() => setPodDialog(null)} onConfirm={confirmPod} />

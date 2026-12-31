@@ -3,11 +3,10 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import toast from "react-hot-toast";
-import { Download, FileText, Link2, Loader2, Truck, UserRound, UserRoundCheck, X } from "lucide-react";
+import { Download, FileText, Loader2, Truck, UserRound, UserRoundCheck, X } from "lucide-react";
 import type { ConsignmentListItem } from "@/lib/api/consignments";
-import { createPublicLrPdfLink, getApiErrorMessage } from "@/lib/api/consignments";
 import { downloadLrPdf } from "@/lib/api/lr-download";
-import { LR_STANDARD_COPIES, type LrCopyKey } from "@/lib/lr-copies";
+import type { LrCopyKey } from "@/lib/lr-copies";
 
 type Option = { key: LrCopyKey | "all"; label: string; icon: ReactNode };
 
@@ -21,13 +20,27 @@ const OPTIONS: Option[] = [
 ];
 
 /** Download an LR copy or copy an unlisted public URL for that copy. */
-export function ShareDialog({ row, onClose }: { row: ConsignmentListItem | null; onClose: () => void }) {
+export function ShareDialog({
+  row,
+  onClose,
+}: {
+  row: ConsignmentListItem | null;
+  onClose: () => void;
+}) {
   if (!row) return null;
   return <ShareOptions key={row._id} row={row} onClose={onClose} />;
 }
 
-function ShareOptions({ row, onClose }: { row: ConsignmentListItem; onClose: () => void }) {
-  const [busyAction, setBusyAction] = useState<{ key: Option["key"]; type: "download" | "link" } | null>(null);
+function ShareOptions({
+  row,
+  onClose,
+}: {
+  row: ConsignmentListItem;
+  onClose: () => void;
+}) {
+  const [busyAction, setBusyAction] = useState<Option["key"] | null>(null);
+  const [includeTerms, setIncludeTerms] = useState(true);
+  const [selectedCopies, setSelectedCopies] = useState<Set<LrCopyKey>>(new Set(["lorry"]));
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -35,11 +48,16 @@ function ShareOptions({ row, onClose }: { row: ConsignmentListItem; onClose: () 
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const download = async (key: Option["key"]) => {
+  const downloadAndPrint = async () => {
     if (busyAction) return;
-    setBusyAction({ key, type: "download" });
+    setBusyAction("all");
     try {
-      await downloadLrPdf(row._id, key === "all" ? LR_STANDARD_COPIES : key);
+      await downloadLrPdf(row._id, selectedKeys(), includeTerms);
+      window.open(
+        `/api/admin/consignments/${encodeURIComponent(row._id)}/pdf?copies=${encodeURIComponent(selectedKeys().join(","))}&terms=${includeTerms ? "1" : "0"}`,
+        "_blank",
+        "noopener"
+      );
       onClose();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Couldn't download the PDF.");
@@ -47,18 +65,15 @@ function ShareOptions({ row, onClose }: { row: ConsignmentListItem; onClose: () 
     }
   };
 
-  const copyLink = async (key: Option["key"]) => {
-    if (busyAction) return;
-    setBusyAction({ key, type: "link" });
-    try {
-      const url = await createPublicLrPdfLink(row._id, key);
-      await navigator.clipboard.writeText(url);
-      toast.success(`${OPTIONS.find((option) => option.key === key)?.label ?? "LR"} link copied.`);
-    } catch (error) {
-      toast.error(getApiErrorMessage(error, "Couldn't create the public LR link."));
-    } finally {
-      setBusyAction(null);
-    }
+  const selectedKeys = () => [...selectedCopies];
+
+  const toggleCopy = (key: LrCopyKey) => {
+    setSelectedCopies((current) => {
+      const next = new Set(current);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
   };
 
   return (
@@ -66,7 +81,7 @@ function ShareOptions({ row, onClose }: { row: ConsignmentListItem; onClose: () 
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={`Share LR ${row.consignmentNumber}`}
+        aria-label={`Download and print LR ${row.consignmentNumber}`}
         className="relative w-full max-w-xs rounded-2xl bg-neutral-50 p-5 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
@@ -82,38 +97,42 @@ function ShareOptions({ row, onClose }: { row: ConsignmentListItem; onClose: () 
           LR {row.consignmentNumber}
         </p>
         <p className="mb-4 text-center text-caption text-neutral-500">
-          Download a copy or copy its public PDF link.
+          Select one or more copies to download or print.
         </p>
 
         <div className="flex flex-col gap-4">
-          {OPTIONS.map((o) => {
-            const isDownloading = busyAction?.key === o.key && busyAction.type === "download";
-            const isCopyingLink = busyAction?.key === o.key && busyAction.type === "link";
-            return (
-              <div key={o.key} className="flex w-full gap-2">
-                <button
-                  type="button"
-                  disabled={busyAction !== null}
-                  onClick={() => void download(o.key)}
-                  className="flex min-w-0 flex-1 items-center justify-center gap-3 rounded-full bg-white px-4 py-3 text-body-md font-medium text-slate-700 shadow-md hover:shadow-lg disabled:cursor-wait disabled:opacity-60 [&>svg]:h-6 [&>svg]:w-6 [&>svg]:shrink-0 [&>svg]:text-slate-400"
-                >
-                  {isDownloading ? <Loader2 aria-hidden="true" /> : o.icon}
-                  {isDownloading ? "Preparing PDF…" : o.label}
-                </button>
-                <button
-                  type="button"
-                  disabled={busyAction !== null}
-                  onClick={() => void copyLink(o.key)}
-                  aria-label={`Copy ${o.label} public link`}
-                  title={`Copy ${o.label} public link`}
-                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white text-slate-500 shadow-md hover:text-brand-700 disabled:cursor-wait disabled:opacity-60"
-                >
-                  {isCopyingLink ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <Link2 className="h-5 w-5" aria-hidden="true" />}
-                </button>
-              </div>
-            );
-          })}
+          {OPTIONS.filter((o) => o.key !== "all").map((o) => (
+            <label key={o.key} className="flex items-center gap-3 rounded-xl border border-neutral-200 bg-white px-4 py-3 text-body-md font-medium text-slate-700 shadow-sm">
+              <input
+                type="checkbox"
+                checked={selectedCopies.has(o.key as LrCopyKey)}
+                onChange={() => toggleCopy(o.key as LrCopyKey)}
+              />
+              {o.icon}
+              {o.label}
+            </label>
+          ))}
         </div>
+
+        <label className="mt-5 flex items-center gap-2 border-t border-neutral-200 pt-4 text-body-sm text-neutral-600">
+          <input
+            type="checkbox"
+            checked={includeTerms}
+            onChange={(event) => setIncludeTerms(event.target.checked)}
+            className="h-4 w-4 accent-brand-700"
+          />
+          <span>Include terms &amp; conditions</span>
+        </label>
+
+        <button
+          type="button"
+          disabled={busyAction !== null || selectedCopies.size === 0}
+          onClick={() => void downloadAndPrint()}
+          className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-700 px-4 py-3 font-semibold text-white disabled:opacity-50"
+        >
+          {busyAction ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+          Download &amp; Print
+        </button>
       </div>
     </div>
   );

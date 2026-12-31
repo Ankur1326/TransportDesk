@@ -31,6 +31,7 @@ export async function GET(request: NextRequest, { params }: Ctx) {
   const copiesParam = request.nextUrl.searchParams.get("copies");
   const parsed = parseCopies(copiesParam);
   if (!parsed.ok) return pdfFail(parsed.message, 400);
+  const includeTerms = request.nextUrl.searchParams.get("terms") !== "0";
 
   // Ownership check up front: no Chromium launch for ids that aren't theirs.
   await dbConnect();
@@ -41,13 +42,17 @@ export async function GET(request: NextRequest, { params }: Ctx) {
 
   const suffix =
     parsed.copies.length === 1 ? `-${parsed.copies[0]}` : parsed.copies.length > 1 ? "-all-copies" : "";
+  const variant = `${pdfVariantKey(parsed.copies)}-${includeTerms ? "terms" : "no-terms"}`;
 
   return servePdf(request, LR_PDF, {
     id,
     companyId: auth.companyId,
     doc: lr as never,
-    variant: pdfVariantKey(parsed.copies),
-    sheetQuery: copiesParam ? `copies=${encodeURIComponent(copiesParam)}` : "",
+    variant,
+    sheetQuery: [
+      copiesParam ? `copies=${encodeURIComponent(copiesParam)}` : "",
+      `terms=${includeTerms ? "1" : "0"}`,
+    ].filter(Boolean).join("&"),
     fileName: `LR-${safePdfName(lr.consignmentNumber, id)}${suffix}`,
   });
 }

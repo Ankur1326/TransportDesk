@@ -29,7 +29,7 @@ export const dynamic = "force-dynamic";
 
 type Props = {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ copies?: string | string[]; toolbar?: string | string[] }>;
+  searchParams: Promise<{ copies?: string | string[]; toolbar?: string | string[]; terms?: string | string[] }>;
 };
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
@@ -49,6 +49,7 @@ export async function generateMetadata({ params }: Pick<Props, "params">): Promi
 export default async function LrSheetPage({ params, searchParams }: Props) {
   const { id } = await params;
   const query = await searchParams;
+  const includeTerms = first(query.terms) !== "0";
 
   if (!mongoose.Types.ObjectId.isValid(id)) notFound();
 
@@ -88,7 +89,7 @@ export default async function LrSheetPage({ params, searchParams }: Props) {
           />
         ))}
       </div>
-      <TransportTermsPage companyCity={settings.city} orientation="landscape" />
+      {includeTerms && <TransportTermsPage companyCity={settings.city} orientation="landscape" />}
     </div>
   );
 }

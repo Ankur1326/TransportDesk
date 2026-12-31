@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  ArrowRight, CalendarDays, Calculator, ClipboardCheck, Eye as EyeIcon, FileCheck2, FileText,
-  MessageCircle, MoreHorizontal, PackageCheck, RefreshCcw, Send, Share2, Undo2, Upload, UserRound, UserRoundCheck, XCircle,
+  ArrowRight, CalendarDays, Calculator, ClipboardCheck, Download, Eye as EyeIcon, FileCheck2, FileText,
+  MessageCircle, MoreHorizontal, PackageCheck, RefreshCcw, Send, Undo2, Upload, UserRound, UserRoundCheck, XCircle,
 } from "lucide-react";
 import { Eye, Pencil, Printer, Trash2, Truck } from "@/components/icons";
 import { Badge } from "@/components/ui/Badge";
@@ -28,8 +28,7 @@ export interface LrCardActions {
   podSubmit: (r: ConsignmentListItem) => void;
   /** Roll the POD back one step (the page asks for confirmation). */
   podRollback: (r: ConsignmentListItem) => void;
-  /** Open the Share dialog (download Lorry / Consignee / Consignor / File / all copies). */
-  share: (r: ConsignmentListItem) => void;
+  download: (r: ConsignmentListItem) => void;
   shareWhatsApp: (r: ConsignmentListItem) => void;
   copyLink: (r: ConsignmentListItem) => void;
   copyDetails: (r: ConsignmentListItem) => void;
@@ -394,7 +393,7 @@ export function LrCard({
         )}
 
         <ActionBtn icon={<Pencil />} label="Edit" href={`/admin/consignment/new?id=${item._id}`} disabled={cancelled} />
-        <ActionBtn icon={<Share2 />} label="Share" tone="brand" onClick={() => actions.share(item)} />
+        <ActionBtn icon={<Download />} label="Download and Print" tone="brand" onClick={() => actions.download(item)} />
 
         <span className="ml-auto hidden text-caption text-neutral-400 sm:inline">
           {createdBy ? `Created by ${createdBy}` : ""}

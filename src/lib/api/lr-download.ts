@@ -8,8 +8,12 @@ import { lrPdfPath, type LrCopyKey } from "@/lib/lr-copies";
  * sheet — in that case the sheet is opened in a new tab instead, where the
  * user can use Print / Save as PDF.
  */
-export async function downloadLrPdf(id: string, copies?: string | readonly LrCopyKey[]): Promise<void> {
-  const res = await fetch(lrPdfPath(id, copies, { download: true }), { credentials: "same-origin" });
+export async function downloadLrPdf(
+  id: string,
+  copies?: string | readonly LrCopyKey[],
+  includeTerms = true
+): Promise<void> {
+  const res = await fetch(lrPdfPath(id, copies, { download: true, includeTerms }), { credentials: "same-origin" });
 
   const type = res.headers.get("content-type") ?? "";
   if (res.ok && !type.includes("application/pdf")) {

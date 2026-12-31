@@ -61,13 +61,14 @@ export function parseCopies(raw: string | null | undefined): ParsedCopies {
 export function lrPdfPath(
   id: string,
   copies?: string | readonly LrCopyKey[],
-  opts?: { download?: boolean }
+  opts?: { download?: boolean; includeTerms?: boolean }
 ): string {
   const base = `/api/admin/consignments/${encodeURIComponent(id)}/pdf`;
   const value = Array.isArray(copies) ? copies.join(",") : (copies as string | undefined);
   const params: string[] = [];
   if (value) params.push(`copies=${encodeURIComponent(value)}`);
   if (opts?.download) params.push("download=1");
+  if (opts?.includeTerms !== undefined) params.push(`terms=${opts.includeTerms ? "1" : "0"}`);
   return params.length ? `${base}?${params.join("&")}` : base;
 }
 
