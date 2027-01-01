@@ -8,7 +8,6 @@ import formatDate from "@/lib/formateDate";
 import { useCompanySettings } from "@/hooks/useCompanySettings";
 import { getCompanyDocumentInfo, type CompanySettingsValues } from "@/lib/company-settings";
 import { DEFAULT_CHARGE_DEFINITIONS, type ChargeDefinition } from "@/lib/charges";
-import { TransportTermsPage } from "@/components/print/TransportTermsPage";
 
 interface FreightBillPrintPreviewProps {
     onClose: () => void;
@@ -143,13 +142,6 @@ export function FreightBillSheet({
                     </div>
                 </div>
 
-                {settings.invoiceTerms && (
-                    <div className="border-x border-slate-900 px-3 py-2 text-xs whitespace-pre-wrap">
-                        <strong>Terms and Conditions</strong>
-                        <p className="mt-1">{settings.invoiceTerms}</p>
-                    </div>
-                )}
-
                 {values.vehicleNumber && (
                     <p className={`border-t border-t-slate-400 border-x border-x-slate-900 px-3 py-2 text-sm border-b ${values.remark ? "border-b-slate-400" : "border-b-slate-900"}`}>Vehicle Number :- {values.vehicleNumber}</p>
                 )}
@@ -183,7 +175,6 @@ export function FreightBillSheet({
                 }
                 `}</style>
             </div>
-            <TransportTermsPage companyCity={settings.city} />
         </>
     );
 }
