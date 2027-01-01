@@ -91,7 +91,8 @@ export function generateConsignmentNumber(): string {
 export async function fetchNextConsignmentNumber(): Promise<string> {
   try {
     const { data } = await axios.get<{ success: boolean; data?: { nextNumber: string } }>(
-      "/api/admin/consignments/next-number/get"
+      `/api/admin/consignments/next-number/get?_=${Date.now()}`,
+      { headers: { "Cache-Control": "no-cache" } }
     );
     const nextNumber = data?.data?.nextNumber;
     if (nextNumber) {

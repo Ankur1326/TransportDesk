@@ -5,6 +5,8 @@ import CompanySettings from "@/models/CompanySettings";
 import ConsignmentModel from "@/models/Consignment";
 import { companyFilter, requireCompany } from "@/lib/company-scope";
 
+export const dynamic = "force-dynamic";
+
 /**
  * GET /api/consignments/next-number
  *
@@ -28,18 +30,21 @@ export async function GET() {
       .lean();
     const startNumber = companySettings?.consignmentStartNumber ?? 1;
 
-    const result = await ConsignmentModel.aggregate<{ maxNumber: number | null }>([
-      // Only consider consignment numbers that are plain digits — anything
-      // hand-edited into a non-numeric format is ignored for sequencing.
-      { $match: { consignmentNumber: { $regex: /^\d+$/ }, ...companyFilter(companyId) } },
-      { $project: { numericValue: { $toLong: "$consignmentNumber" } } },
-      { $group: { _id: null, maxNumber: { $max: "$numericValue" } } },
-    ]);
+    const consignments = await ConsignmentModel.find({
+      consignmentNumber: { $regex: /^\d+$/ },
+      ...companyFilter(companyId),
+    })
+      .select("consignmentNumber")
+      .lean();
 
-    const highest = result[0]?.maxNumber ?? null;
+    const highest = consignments.reduce<number | null>((currentHighest, consignment) => {
+      const parsed = Number(consignment.consignmentNumber);
+      if (!Number.isSafeInteger(parsed) || parsed < 1) return currentHighest;
+      return currentHighest === null ? parsed : Math.max(currentHighest, parsed);
+    }, null);
     const nextNumber = Math.max(startNumber, highest !== null ? highest + 1 : startNumber);
 
-    return NextResponse.json(
+    const response = NextResponse.json(
       {
         success: true,
         message: "Next consignment number fetched successfully",
@@ -47,6 +52,9 @@ export async function GET() {
       },
       { status: 200 }
     );
+    response.headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
+    response.headers.set("Pragma", "no-cache");
+    return response;
   } catch (error) {
     console.log("Error while computing next consignment number: ", error);
     return NextResponse.json(
