@@ -7,6 +7,7 @@ export const LR_FORMATS = [
   "structured",
 ] as const;
 export type LRFormat = (typeof LR_FORMATS)[number];
+export type BiltyPrintLayout = "paired-portrait" | "separate-landscape";
 
 export interface LRFormatBackground {
   backgroundColor: string;
@@ -92,6 +93,7 @@ export interface CompanySettingsValues {
 lorryHireTerms: string;
   lrTerms: string;
   lrFormat: LRFormat;
+  biltyPrintLayout: BiltyPrintLayout;
   lrFormatBackgrounds: Record<LRFormat, LRFormatBackground>;
   chargeDefinitions: ChargeDefinition[];
   /** When true, an LR can't go on a bill until its POD is Received or Submitted. Default false. */
@@ -140,6 +142,7 @@ export const DEFAULT_COMPANY_SETTINGS: CompanySettingsValues = {
 lorryHireTerms: "",
   lrTerms: "",
   lrFormat: "classic",
+  biltyPrintLayout: "paired-portrait",
   lrFormatBackgrounds: Object.fromEntries(
     LR_FORMATS.map((format) => [format, { backgroundColor: "#ffffff", backgroundImage: "" }])
   ) as Record<LRFormat, LRFormatBackground>,

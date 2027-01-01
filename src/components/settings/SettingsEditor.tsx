@@ -46,6 +46,7 @@ type TextSettingKey = Exclude<
   | "docExpiryWarnDays"
   | "accountType"
   | "lrFormat"
+  | "biltyPrintLayout"
   | "lrFormatBackgrounds"
   | "chargeDefinitions"
   | "fieldVisibility"
@@ -413,6 +414,27 @@ export function SettingsEditor({ section }: { section: SettingsEditorSection }) 
                     required
                     onChange={(event) => updateValue("consignmentStartNumber", Number(event.target.value))}
                   />
+                </Field>
+              </div>
+
+              <div className="max-w-xl">
+                <Field
+                  label="Two-bilty print layout"
+                  helper="Choose whether two selected bilties share one portrait page or print as separate landscape pages."
+                >
+                  <select
+                    className={`${inputClassName} h-10`}
+                    value={settings.biltyPrintLayout}
+                    onChange={(event) =>
+                      updateValue(
+                        "biltyPrintLayout",
+                        event.target.value as CompanySettingsValues["biltyPrintLayout"]
+                      )
+                    }
+                  >
+                    <option value="paired-portrait">Two bilties on one portrait page</option>
+                    <option value="separate-landscape">Separate landscape pages</option>
+                  </select>
                 </Field>
               </div>
 

@@ -155,6 +155,13 @@ function validateSettings(value: unknown): { values?: CompanySettingsValues; err
       settings.lrFormat = fieldValue;
       continue;
     }
+    if (key === "biltyPrintLayout") {
+      if (fieldValue !== "paired-portrait" && fieldValue !== "separate-landscape") {
+        return { error: "Invalid bilty print layout" };
+      }
+      settings.biltyPrintLayout = fieldValue;
+      continue;
+    }
     if (key === "fieldVisibility") {
       if (!fieldValue || typeof fieldValue !== "object" || Array.isArray(fieldValue)) {
         return { error: "Document visibility must be submitted as an object" };

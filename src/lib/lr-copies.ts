@@ -1,7 +1,8 @@
 /**
  * Which LR copies a PDF should contain.
  *
- *   ?copies=lorry,consignee,consignor,file   one page per copy, each labelled
+ *   ?copies=lorry,consignee,consignor,file   two copies share a page; the
+ *                                             remaining copies use separate pages
  *   ?copies=all                              all four copies, in that order
  *   (no param)                               a single page with no copy label
  *

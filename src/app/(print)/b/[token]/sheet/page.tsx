@@ -5,7 +5,7 @@ import dbConnect from "@/lib/db";
 import ConsignmentModel from "@/models/Consignment";
 import { loadCompanySettings } from "@/lib/company-settings-server";
 import { LR_COPY_LABELS, parseCopies } from "@/lib/lr-copies";
-import { LorryCopy, LRStyles } from "@/components/billing/Printpreview";
+import { LorryCopySet, LRStyles } from "@/components/billing/Printpreview";
 import { PrintToolbar } from "@/components/print/PrintToolbar";
 import { TransportTermsPage } from "@/components/print/TransportTermsPage";
 
@@ -59,17 +59,22 @@ export default async function PublicLrSheetPage({ params, searchParams }: Props)
         <PrintToolbar title={`LR ${values.consignmentNumber ?? ""}`.trim()} />
       )}
       <div className="lr-document">
-        {copies.map((copyName, index) => (
-          <LorryCopy
-            key={copyName ?? `single-${index}`}
-            values={values}
-            copyName={copyName}
-            company={settings}
-            lrFormat={settings.lrFormat}
-          />
-        ))}
+        <LorryCopySet
+          copies={copies}
+          values={values}
+          company={settings}
+          lrFormat={settings.lrFormat}
+          pairTwoCopies={settings.biltyPrintLayout === "paired-portrait"}
+        />
       </div>
-      <TransportTermsPage companyCity={settings.city} orientation="landscape" />
+      <TransportTermsPage
+        companyCity={settings.city}
+        orientation={
+          copies.length === 2 && settings.biltyPrintLayout === "paired-portrait"
+            ? "portrait"
+            : "landscape"
+        }
+      />
     </div>
   );
 }

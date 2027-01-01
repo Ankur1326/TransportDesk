@@ -56,6 +56,23 @@ export function TransportTermsPage({
           max-width: 297mm;
           min-height: 210mm;
         }
+        .transport-terms-page--portrait {
+          max-width: 210mm;
+          min-height: 297mm;
+        }
+
+        @media print {
+          .transport-terms-page--portrait {
+            page: lr-pair;
+            width: 210mm;
+            height: 297mm;
+            max-width: 210mm;
+            min-height: 0;
+            margin: 0;
+            padding: 5mm;
+            overflow: hidden;
+          }
+        }
         .transport-terms-page *,
         .transport-terms-page *::before,
         .transport-terms-page *::after {

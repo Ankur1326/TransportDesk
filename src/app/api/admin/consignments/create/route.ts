@@ -30,6 +30,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const parsed = billingFormSchema.parse(body);
     parsed.charges = syncLegacyChargeFields(parsed.charges);
+    if (parsed.payment.type === "") parsed.payment.type = undefined;
 
     const existing = await ConsignmentModel.findOne({
       consignmentNumber: parsed.consignmentNumber,

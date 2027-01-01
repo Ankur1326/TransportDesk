@@ -787,6 +787,38 @@ export function LorryCopy(props: LorryCopyProps) {
   return <Renderer {...props} />;
 }
 
+type LorryCopySetProps = {
+  copies: readonly (string | undefined)[];
+  values: BillingFormValues;
+  company: CompanySettingsValues;
+  lrFormat: LRFormat;
+  pairTwoCopies?: boolean;
+};
+
+export function LorryCopySet({ copies, values, company, lrFormat, pairTwoCopies = true }: LorryCopySetProps) {
+  if (pairTwoCopies && copies.length === 2) {
+    return (
+      <div className="lr-copy-pair">
+        {copies.map((copyName, index) => (
+          <div className="lr-copy-slot" key={copyName ?? `single-${index}`}>
+            <LorryCopy values={values} copyName={copyName} company={company} lrFormat={lrFormat} />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  return copies.map((copyName, index) => (
+    <LorryCopy
+      key={copyName ?? `single-${index}`}
+      values={values}
+      copyName={copyName}
+      company={company}
+      lrFormat={lrFormat}
+    />
+  ));
+}
+
 /* -------------------------------------------------------------------------- */
 /* PRINT PREVIEW                                                              */
 /* -------------------------------------------------------------------------- */
@@ -884,17 +916,22 @@ export function PrintPreview({ values, onClose }: PrintPreviewProps) {
           </div>
         ) : hasSelection ? (
           <>
-            {copiesToRender.map((name) => (
-              <LorryCopy
-                key={name}
-                values={values}
-                copyName={name}
-                company={settings}
-                lrFormat={settings.lrFormat}
-              />
-            ))}
+            <LorryCopySet
+              copies={copiesToRender}
+              values={values}
+              company={settings}
+              lrFormat={settings.lrFormat}
+              pairTwoCopies={settings.biltyPrintLayout === "paired-portrait"}
+            />
             {attachTerms && (
-              <TransportTermsPage companyCity={settings.city} orientation="landscape" />
+              <TransportTermsPage
+                companyCity={settings.city}
+                orientation={
+                  copiesToRender.length === 2 && settings.biltyPrintLayout === "paired-portrait"
+                    ? "portrait"
+                    : "landscape"
+                }
+              />
             )}
           </>
         ) : (
@@ -1016,6 +1053,38 @@ export const LR_CSS = `
           flex-direction: column;
           align-items: center;
           gap: 20px;
+        }
+
+        .lr-copy-pair {
+          page: lr-pair;
+          width: 210mm;
+          height: 297mm;
+          display: grid;
+          grid-template-columns: 1fr;
+          grid-template-rows: repeat(2, 1fr);
+          gap: 0;
+          overflow: hidden;
+          background: #fff;
+          margin: 0;
+          padding: 0;
+        }
+
+        .lr-copy-slot {
+          width: 210mm;
+          height: 148.5mm;
+          position: relative;
+          overflow: hidden;
+          margin: 0;
+          padding: 0;
+        }
+
+        .lr-copy-slot .lr-page {
+          page: auto;
+          width: 287mm;
+          min-width: 287mm;
+          height: 200mm;
+          transform: scale(0.7317073171, 0.7425);
+          transform-origin: top left;
         }
 
         /* ============================================================= */
@@ -2561,6 +2630,16 @@ export const LR_CSS = `
               margin: 5mm;
             }
 
+            @page lr-pair {
+              size: A4 portrait;
+              margin: 0;
+            }
+
+            @page lr-copy {
+              size: A4 landscape;
+              margin: 5mm;
+            }
+
             html,
             body {
               margin: 0 !important;
@@ -2584,6 +2663,19 @@ export const LR_CSS = `
               gap: 0 !important;
             }
 
+            .lr-copy-pair + .transport-terms-page {
+              page-break-before: always;
+              break-before: page;
+              page: lr-pair;
+              width: 210mm !important;
+              height: 297mm !important;
+              max-width: 210mm !important;
+              min-height: 0 !important;
+              margin: 0 !important;
+              padding: 5mm !important;
+              overflow: hidden;
+            }
+
             /* .lr-page is already a fixed 287mm x 200mm — that alone fills exactly
               one printable page with no gap and no overflow, so there's no longer
               any need for a wrapping frame, vh sizing, or flex centering. Those
@@ -2591,6 +2683,7 @@ export const LR_CSS = `
               inconsistently across browsers/OSes in print contexts and can end up
               a fraction over one page, spilling an almost-empty page 2. */
             .lr-page {
+              page: lr-copy;
               width: 287mm;
               height: 200mm;
               margin: 0 !important;

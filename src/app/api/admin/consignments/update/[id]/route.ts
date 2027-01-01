@@ -39,6 +39,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
 
     const parsed = billingFormSchema.parse(body);
     parsed.charges = syncLegacyChargeFields(parsed.charges);
+    if (parsed.payment.type === "") parsed.payment.type = undefined;
 
     const scope = { _id: id, ...companyFilter(auth.companyId) };
     const existing = await ConsignmentModel.findOne(scope).select("status").lean();
