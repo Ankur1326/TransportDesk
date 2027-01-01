@@ -1181,7 +1181,7 @@ export const LR_CSS = `
         }
 
         .lr-format-executive .lr-company-name {
-          color: #e6c17a;
+          color: #EF6711;
           font-size: 22px;
           letter-spacing: 0.8px;
         }
@@ -1248,7 +1248,7 @@ export const LR_CSS = `
         }
 
         .lr-format-executive .lr-grand-total {
-          background: linear-gradient(90deg, #b8893b, #d9ae5a);
+          background: transparent;
           color: #0b1f3a;
           font-weight: 900;
         }
@@ -1271,7 +1271,7 @@ export const LR_CSS = `
         }
 
         .lr-format-minimal .lr-company-name {
-          color: #0f172a;
+          color: #EF6711;
           font-weight: 800;
           letter-spacing: 0.2px;
         }
@@ -1332,8 +1332,8 @@ export const LR_CSS = `
         }
 
         .lr-format-minimal .lr-grand-total {
-          background: #0f172a;
-          color: #fff;
+          background: #f1f5f9;
+          color: #0f172a;
         }
 
         /* ---------------------------------------------------------------- */
