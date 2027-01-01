@@ -50,6 +50,18 @@ const FORM_SECTIONS = [
   { id: "consignment-additional", label: "Optional details" },
 ] as const;
 
+function toDateInputValue(value: unknown): string {
+  if (typeof value !== "string") return "";
+  const match = value.match(/^(\d{4}-\d{2}-\d{2})/);
+  return match?.[1] ?? "";
+}
+
+function toDateTimeInputValue(value: unknown): string {
+  if (typeof value !== "string") return "";
+  const match = value.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/);
+  return match ? `${match[1]}T${match[2]}` : "";
+}
+
 function readDraft(): BillingFormValues | null {
   if (typeof window === "undefined") return null;
   try {
@@ -118,6 +130,7 @@ function TransportBillingForm() {
     getConsignment(editId)
       .then((record) => {
         if (cancelled) return;
+        const defaults = buildDefaultValues(record.consignmentNumber);
         const charges = record.charges as BillingFormValues["charges"];
         const legacyDefinitions = [
           ...companySettings.chargeDefinitions,
@@ -132,7 +145,25 @@ function TransportBillingForm() {
             legacyDefinitions,
             "bilty"
           );
-        reset({ ...record, charges: { ...charges, chargeLines } });
+        const normalizedRecord = {
+          ...defaults,
+          ...record,
+          bookingDate: toDateInputValue(record.bookingDate),
+          cnsDate: toDateInputValue(record.cnsDate),
+          validUpTo: toDateTimeInputValue(record.validUpTo),
+          invoiceDate: toDateInputValue(record.invoiceDate),
+          from: { ...defaults.from, ...record.from },
+          to: { ...defaults.to, ...record.to },
+          consignor: { ...defaults.consignor, ...record.consignor },
+          consignee: { ...defaults.consignee, ...record.consignee },
+          shipment: { ...defaults.shipment, ...record.shipment },
+          vehicle: { ...defaults.vehicle, ...record.vehicle, expectedDeliveryDate: toDateInputValue(record.vehicle?.expectedDeliveryDate) },
+          charges: { ...defaults.charges, ...charges, chargeLines },
+          tax: { ...defaults.tax, ...record.tax },
+          payment: { ...defaults.payment, ...record.payment },
+          insurance: { ...defaults.insurance, ...record.insurance, date: toDateInputValue(record.insurance?.date) },
+        };
+        reset(normalizedRecord);
         setRecordId(record._id);
       })
       .catch((error) => {

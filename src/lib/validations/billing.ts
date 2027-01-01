@@ -61,14 +61,16 @@ export const PAYMENT_STATUSES = ["Pending", "Partially Paid", "Paid", "Cancelled
 export const RECEIVED_TYPES = ["Cash", "NEFT", "Check", ""] as const;
 // ─── Main schema ─────────────────────────────────────────────────────────────
 
+const optionalNullableText = z.string().nullable().optional().transform((value) => value ?? "");
+
 export const billingFormSchema = z.object({
   consignmentNumber: z.string().trim().min(1, "Consignment number is required."),
-  bookingDate: z.string().optional().or(z.literal("")),
-  cnsDate: z.string().optional().or(z.literal("")),
+  bookingDate: optionalNullableText,
+  cnsDate: optionalNullableText,
   eWayBillNumber: z.string().trim().optional().or(z.literal("")),
-  validUpTo: z.string().optional().or(z.literal("")),
+  validUpTo: optionalNullableText,
   invoiceNumber: z.string().trim().optional().or(z.literal("")),
-  invoiceDate: z.string().optional().or(z.literal("")),
+  invoiceDate: optionalNullableText,
   vehicleNumber: z.string().trim().optional().or(z.literal("")),
 
   from: locationSchema,

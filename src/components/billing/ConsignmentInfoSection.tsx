@@ -20,6 +20,7 @@ export function ConsignmentInfoSection() {
             label="Consignment No." hi="बिल्टी नंबर" startIcon={<Hash className="h-3.5 w-3.5" />}
             required
             className="font-bold text-brand-800"
+            helperText="Auto-filled. You can edit this number to skip or enter a custom bilty number."
             error={errors.consignmentNumber?.message}
             {...register("consignmentNumber")}
           />

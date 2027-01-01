@@ -282,7 +282,7 @@ const taxSchema = new Schema<ITax>(
 
 const paymentSchema = new Schema<IPayment>(
     {
-        type: { type: String, enum: PAYMENT_TYPES, },
+        type: { type: String, enum: [...PAYMENT_TYPES, ""], default: "" },
         billingParty: { type: String, enum: BILLING_PARTIES },
         billingAccount: { type: String, default: "" },
         status: { type: String, enum: PAYMENT_STATUSES, default: "Pending" },
