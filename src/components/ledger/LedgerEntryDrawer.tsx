@@ -8,7 +8,6 @@ import { Button } from "@/components/Button";
 import { cn } from "@/lib/utils";
 import type { BillStatusInfo, LedgerEntry } from "@/lib/ledger/build-ledger";
 import { formatInr, formatLedgerDate } from "@/lib/ledger/format";
-import { billPdfPath } from "@/lib/bill-pdf-url";
 import { entryTitle } from "@/components/ledger/LedgerEntryRow";
 import { isIncreaseSide } from "@/lib/ledger/build-ledger";
 import { sideStyle } from "@/lib/ledger/party-kind";
@@ -196,7 +195,7 @@ export function LedgerEntryDrawer({
             </Button>
           )}
           {entry.billId && (
-            <Button className="w-full" variant="outline" onClick={() => window.open(billPdfPath(entry.billId as string), "_blank", "noopener")}>
+            <Button className="w-full" variant="outline" onClick={() => window.open(`/api/admin/bills/${entry.billId}/docs`, "_blank", "noopener")}>
               <FileText size={16} aria-hidden="true" /> Open bill PDF
             </Button>
           )}

@@ -35,8 +35,6 @@ import { getPodStatus, rollbackTarget } from "@/lib/pod-status";
 import { canTransition, type LrStatus } from "@/lib/consignment-status";
 import { downloadCsv, getStatus, summaryText } from "@/lib/lr-helpers";
 import { preparePodFile } from "@/lib/image-compress";
-import { LR_STANDARD_COPIES } from "@/lib/lr-copies";
-import { openLrPdf } from "@/lib/lr-pdf-url";
 
 const PAGE_SIZES = [10, 25, 50];
 const EXPORT_PAGE = 100;
@@ -141,6 +139,21 @@ export default function BookingsPage() {
 
   const publicPdfLink = (r: ConsignmentListItem, copyType = "transporter") =>
     createPublicLrPdfLink(r._id, copyType);
+
+  const openPublicPdf = (r: ConsignmentListItem, copyType = "transporter") => {
+    const tab = window.open("about:blank", "_blank"); // open first to avoid popup blocking
+    if (!tab) {
+      toast.error("Allow pop-ups to open this LR.");
+      return;
+    }
+    tab.opener = null;
+    void publicPdfLink(r, copyType)
+      .then((link) => { tab.location.href = link; })
+      .catch((error) => {
+        tab.close();
+        toast.error(getApiErrorMessage(error, "Couldn't open the LR PDF."));
+      });
+  };
 
   const copyText = async (text: string, ok: string) => {
     try {
@@ -348,7 +361,7 @@ export default function BookingsPage() {
   /* --------------------------------- actions -------------------------------- */
 
   const actions: LrCardActions = {
-    open: (r) => openLrPdf(r),
+    open: (r) => openPublicPdf(r),
     account: setAccountTarget,
     podUpload: (r) => { podFor.current = r; podInput.current?.click(); },
     podView: (r) => r.podUrl && window.open(r.podUrl, "_blank", "noopener"),
@@ -383,7 +396,7 @@ export default function BookingsPage() {
     copyDetails: (r) => copyText(summaryText(r), "Details copied."),
     viewDetails: setViewTarget,
     printCopies,
-    pdfAllCopies: (r) => openLrPdf(r, { copies: LR_STANDARD_COPIES }),
+    pdfAllCopies: (r) => openPublicPdf(r, "all"),
     setStatus: (r, s) => void setStatus(r, s),
     cancel: setCancelTarget,
     remove: setDeleteTarget,
