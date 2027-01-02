@@ -7,6 +7,7 @@ import { Select } from "@/components/ui/Select";
 import type { ConsignmentListItem } from "@/lib/api/consignments";
 import type { ConsignmentPatch } from "@/lib/api/consignmentActions";
 import { formatINR, lrTotal, suggestPaymentStatus } from "@/lib/lr-helpers";
+import { ModalPortal } from "@/components/ui/ModalPortal";
 
 const STATUS_OPTIONS = [
   { value: "Pending", label: "Pending" },
@@ -31,7 +32,11 @@ type Props = {
 /** Mounts a fresh form per LR, so the fields always start from that LR's saved values. */
 export function AccountModal({ row, onClose, onSave }: Props) {
   if (!row) return null;
-  return <AccountForm key={row._id} row={row} onClose={onClose} onSave={onSave} />;
+  return (
+    <ModalPortal>
+      <AccountForm key={row._id} row={row} onClose={onClose} onSave={onSave} />
+    </ModalPortal>
+  );
 }
 
 function AccountForm({ row, onClose, onSave }: Props & { row: ConsignmentListItem }) {

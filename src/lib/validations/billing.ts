@@ -13,6 +13,11 @@ const gstinSchema = z
   .optional()
   .or(z.literal(""));
 
+const isValidBiltyMobile = (value: string): boolean => {
+  const digits = value.replace(/\D/g, "");
+  return /^[0-9]{10}$/.test(digits) || /^0[0-9]{10}$/.test(digits);
+};
+
 const partySchema = z.object({
   customerId: z.string().optional(),
   name: z.string().trim().optional().or(z.literal("")),
@@ -31,8 +36,8 @@ const partySchema = z.object({
     .trim()
     .optional()
     .or(z.literal(""))
-    .refine((v) => !v || /^[0-9]{10}$/.test(v.replace(/\D/g, "")), {
-      message: "Enter a valid 10-digit mobile number.",
+    .refine((v) => !v || isValidBiltyMobile(v), {
+      message: "Enter a valid 10-digit mobile number or an 11-digit number starting with 0.",
     }),
   email: z.string().trim().optional().or(z.literal("")).refine((v) => !v || z.string().email().safeParse(v).success, {
     message: "Enter a valid email address.",
@@ -102,7 +107,9 @@ export const billingFormSchema = z.object({
       .trim()
       .optional()
       .or(z.literal(""))
-      .refine((v) => !v || /^[0-9]{10}$/.test(v.replace(/\D/g, "")), { message: "Enter a valid 10-digit mobile number." }),
+      .refine((v) => !v || isValidBiltyMobile(v), {
+        message: "Enter a valid 10-digit mobile number or an 11-digit number starting with 0.",
+      }),
     transportMode: z.string().trim().optional().or(z.literal("")),
     branch: z.string().trim().optional().or(z.literal("")),
     deliveryBranch: z.string().trim().optional().or(z.literal("")),
@@ -184,7 +191,7 @@ export function buildDefaultValues(consignmentNumber: string): BillingFormValues
   const today = new Date().toISOString().slice(0, 10);
   return {
     consignmentNumber,
-    bookingDate: today,
+    bookingDate: "",
     cnsDate: today,
     eWayBillNumber: "",
     validUpTo: "",

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/Button";
 import type { ConsignmentListItem } from "@/lib/api/consignments";
+import { ModalPortal } from "@/components/ui/ModalPortal";
 
 type Props = {
   row: ConsignmentListItem | null;
@@ -12,7 +13,11 @@ type Props = {
 
 export function CancelDialog({ row, onClose, onConfirm }: Props) {
   if (!row) return null;
-  return <CancelForm key={row._id} row={row} onClose={onClose} onConfirm={onConfirm} />;
+  return (
+    <ModalPortal>
+      <CancelForm key={row._id} row={row} onClose={onClose} onConfirm={onConfirm} />
+    </ModalPortal>
+  );
 }
 
 function CancelForm({ row, onClose, onConfirm }: Props & { row: ConsignmentListItem }) {

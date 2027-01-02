@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/Textarea";
 import type { ConsignmentListItem } from "@/lib/api/consignments";
 import type { PodStatusRequest } from "@/lib/api/consignmentActions";
 import { POD_NOTE_MAX, POD_SUBMITTED_TO_MAX } from "@/lib/pod-status";
+import { ModalPortal } from "@/components/ui/ModalPortal";
 
 export type PodDialogTarget = { row: ConsignmentListItem; mode: "receive" | "submit" } | null;
 
@@ -25,7 +26,11 @@ function today(): string {
 
 export function PodDialog({ target, onClose, onConfirm }: Props) {
   if (!target) return null;
-  return <PodForm key={`${target.row._id}:${target.mode}`} target={target} onClose={onClose} onConfirm={onConfirm} />;
+  return (
+    <ModalPortal>
+      <PodForm key={`${target.row._id}:${target.mode}`} target={target} onClose={onClose} onConfirm={onConfirm} />
+    </ModalPortal>
+  );
 }
 
 function PodForm({ target, onClose, onConfirm }: Props & { target: NonNullable<PodDialogTarget> }) {

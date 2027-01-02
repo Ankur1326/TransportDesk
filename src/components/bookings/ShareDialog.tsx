@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { Download, FileText, Printer, Truck, UserRound, UserRoundCheck, X } from "lucide-react";
 import type { ConsignmentListItem } from "@/lib/api/consignments";
 import type { LrCopyKey } from "@/lib/lr-copies";
+import { ModalPortal } from "@/components/ui/ModalPortal";
 
 type Option = { key: LrCopyKey | "all"; label: string; icon: ReactNode };
 
@@ -26,7 +27,11 @@ export function ShareDialog({
   onClose: () => void;
 }) {
   if (!row) return null;
-  return <ShareOptions key={row._id} row={row} onClose={onClose} />;
+  return (
+    <ModalPortal>
+      <ShareOptions key={row._id} row={row} onClose={onClose} />
+    </ModalPortal>
+  );
 }
 
 function ShareOptions({
