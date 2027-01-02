@@ -32,6 +32,8 @@ import { InsuranceSection } from "@/components/billing/Insurancesection";
 import { AdditionalInfoSection } from "@/components/billing/Additionalinfosection";
 import { FormActionsBar } from "@/components/billing/Formactionsbar";
 import { PrintPreview } from "@/components/billing/Printpreview";
+import { ShareDialog } from "@/components/bookings/ShareDialog";
+import type { ConsignmentListItem } from "@/lib/api/consignments";
 
 import { billingFormSchema, buildDefaultValues, type BillingFormValues } from "@/lib/validations/billing";
 import { fetchNextConsignmentNumber, generateConsignmentNumber, saveConsignmentNumber } from "@/lib/generateConsignmentNumber";
@@ -80,6 +82,8 @@ function TransportBillingForm() {
 
   const [draftBanner, setDraftBanner] = useState<BillingFormValues | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
+  /** The saved LR shown in the "View & Print" popup after Save & Print. */
+  const [printTarget, setPrintTarget] = useState<ConsignmentListItem | null>(null);
   const [recordId, setRecordId] = useState<string | null>(editId);
   const [isLoadingRecord, setIsLoadingRecord] = useState(Boolean(editId));
   const initialNumberRef = useRef(generateConsignmentNumber());
@@ -244,11 +248,11 @@ function TransportBillingForm() {
     async (values) => {
       cacheDraftLocally(values);
       try {
-        await persistToBackend(values);
+        const saved = await persistToBackend(values);
+        setPrintTarget(saved as unknown as ConsignmentListItem);
       } catch (error) {
-        toast.error(getApiErrorMessage(error, "Couldn't save before printing. Showing the preview anyway."));
+        toast.error(getApiErrorMessage(error, "Couldn't save the bilty. Please try again."));
       }
-      setPreviewOpen(true);
     },
     () => toast.error("Please fix the highlighted fields before printing.")
   );
@@ -340,6 +344,8 @@ function TransportBillingForm() {
           </div>
         </div>
       )}
+
+      <ShareDialog row={printTarget} onClose={() => setPrintTarget(null)} />
 
       {previewOpen ? (
         <PrintPreview
@@ -464,7 +470,6 @@ function TransportBillingForm() {
             isDirty={isDirty}
             isSubmitting={isSubmitting}
             onSaveAndPrint={onSaveAndPrint}
-            onPreview={() => setPreviewOpen(true)}
             onReset={onReset}
           />
         </form>

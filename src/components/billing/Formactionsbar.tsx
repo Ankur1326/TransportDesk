@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { RotateCcw, Printer, Eye } from "@/components/icons";
+import { RotateCcw, Printer } from "@/components/icons";
 import { Button } from "@/components/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
@@ -9,7 +9,6 @@ interface FormActionsBarProps {
   isDirty: boolean;
   isSubmitting: boolean;
   onSaveAndPrint: () => void;
-  onPreview: () => void;
   onReset: () => void;
 }
 
@@ -17,7 +16,6 @@ export function FormActionsBar({
   isDirty,
   isSubmitting,
   onSaveAndPrint,
-  onPreview,
   onReset,
 }: FormActionsBarProps) {
   const [resetDialogOpen, setResetDialogOpen] = useState(false);
@@ -38,10 +36,6 @@ export function FormActionsBar({
             <Button variant="outline" size="sm" className="transition active:scale-95" onClick={requestReset} type="button">
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
               Reset
-            </Button>
-            <Button variant="ghost" size="sm" className="transition active:scale-95" onClick={onPreview} type="button">
-              <Eye className="h-4 w-4" aria-hidden="true" />
-              Preview
             </Button>
             <Button variant="secondary" className="bg-[#ED7224] shadow-sm transition hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-95" size="sm" isLoading={isSubmitting} onClick={onSaveAndPrint} type="button">
               <Printer className="h-4 w-4" aria-hidden="true" />
