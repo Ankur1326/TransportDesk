@@ -26,7 +26,8 @@ export async function GET(request: NextRequest, { params }: Ctx) {
   if (!auth.ok) return auth.response;
 
   const { id } = await params;
-  if (!mongoose.Types.ObjectId.isValid(id)) return pdfFail("Invalid consignment id", 400);
+  if (!mongoose.Types.ObjectId.isValid(id))
+    return pdfFail("Invalid consignment id", 400);
 
   const copiesParam = request.nextUrl.searchParams.get("copies");
   const parsed = parseCopies(copiesParam);
@@ -35,13 +36,20 @@ export async function GET(request: NextRequest, { params }: Ctx) {
 
   // Ownership check up front: no Chromium launch for ids that aren't theirs.
   await dbConnect();
-  const lr = await ConsignmentModel.findOne({ _id: id, ...companyFilter(auth.companyId) })
+  const lr = await ConsignmentModel.findOne({
+    _id: id,
+    ...companyFilter(auth.companyId),
+  })
     .select("consignmentNumber updatedAt pdfCache")
     .lean();
   if (!lr) return pdfFail("Consignment not found", 404);
 
   const suffix =
-    parsed.copies.length === 1 ? `-${parsed.copies[0]}` : parsed.copies.length > 1 ? "-all-copies" : "-bilty";
+    parsed.copies.length === 1
+      ? `-${parsed.copies[0]}`
+      : parsed.copies.length > 1
+        ? "-all-copies"
+        : "-bilty";
   const variant = `${pdfVariantKey(parsed.copies)}-${includeTerms ? "terms" : "no-terms"}`;
 
   return servePdf(request, LR_PDF, {
@@ -49,10 +57,13 @@ export async function GET(request: NextRequest, { params }: Ctx) {
     companyId: auth.companyId,
     doc: lr as never,
     variant,
+    bypassCache: request.nextUrl.searchParams.get("regenerate") === "1",
     sheetQuery: [
       copiesParam ? `copies=${encodeURIComponent(copiesParam)}` : "",
       `terms=${includeTerms ? "1" : "0"}`,
-    ].filter(Boolean).join("&"),
+    ]
+      .filter(Boolean)
+      .join("&"),
     fileName: `LR-${safePdfName(lr.consignmentNumber, id)}${suffix}`,
   });
 }

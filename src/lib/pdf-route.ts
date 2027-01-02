@@ -32,6 +32,8 @@ export async function servePdf(
     sheetQuery: string;
     /** Download file name without ".pdf". */
     fileName: string;
+    /** Ignore a stale stored copy and regenerate it. */
+    bypassCache?: boolean;
     /** Optional public sheet path for bearer-link PDFs. */
     sheetPath?: string;
     /** Keep public bearer URLs in the address bar instead of exposing cache URLs. */
@@ -42,7 +44,7 @@ export async function servePdf(
 
   try {
     // Already built and still current: send the browser straight to the stored file.
-    if (!download) {
+    if (!download && !opts.bypassCache) {
       const currentSourceUpdatedAt = kind.getSourceUpdatedAt
         ? await kind.getSourceUpdatedAt(
             opts.doc.updatedAt ? new Date(opts.doc.updatedAt as string | Date) : undefined,

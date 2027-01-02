@@ -6,6 +6,21 @@ export const runtime = "nodejs";
 
 type Ctx = { params: Promise<{ path: string[] }> };
 
+function lrPdfFallbackUrl(publicId: string, requestUrl: string): URL | null {
+  const match = publicId.match(/^lr-pdf\/[^/]+\/([a-f\d]{24})-(.+)\.pdf$/i);
+  if (!match) return null;
+
+  const [, id, variant] = match;
+  const terms = variant.endsWith("-no-terms") ? "0" : "1";
+  const variantKey = variant.replace(/-(?:terms|no-terms)$/, "");
+  const copies = variantKey === "default" ? "" : variantKey === "all" ? "all" : variantKey.replaceAll("_", ",");
+  const params = new URLSearchParams({ terms });
+  if (copies) params.set("copies", copies);
+  params.set("regenerate", "1");
+
+  return new URL(`/api/admin/consignments/${id}/pdf?${params}`, requestUrl);
+}
+
 export async function GET(request: NextRequest, { params }: Ctx) {
   const auth = await requireCompany();
   if (!auth.ok) return auth.response;
@@ -20,7 +35,11 @@ export async function GET(request: NextRequest, { params }: Ctx) {
 
   try {
     const upstream = await fetch(authenticatedAssetUrl(publicId, resourceType), { cache: "no-store" });
-    if (!upstream.ok) return NextResponse.json({ success: false, message: "File not found." }, { status: 404 });
+    if (!upstream.ok) {
+      const fallback = lrPdfFallbackUrl(publicId, request.url);
+      if (fallback) return NextResponse.redirect(fallback, 307);
+      return NextResponse.json({ success: false, message: "File not found." }, { status: 404 });
+    }
     const body = Buffer.from(await upstream.arrayBuffer());
     // Raw assets may come back as octet-stream, which downloads instead of opening.
     const contentType = publicId.endsWith(".pdf")
