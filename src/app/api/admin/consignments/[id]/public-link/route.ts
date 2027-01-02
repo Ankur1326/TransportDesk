@@ -79,7 +79,7 @@ export async function POST(request: NextRequest, { params }: Ctx) {
     const sourceUpdatedAt = await LR_PDF.getSourceUpdatedAt?.(documentUpdatedAt, auth.companyId);
     const currentPdf = freshPdfUrl(lr, variant, sourceUpdatedAt);
 
-    if (!currentPdf && isCloudinaryConfigured()) {
+    if (!process.env.DOCS_URL && !currentPdf && isCloudinaryConfigured()) {
       const cookieHeader = request.headers.get("cookie") ?? "";
       const baseUrl = pdfRenderBaseUrl(request.nextUrl.origin);
       const lrId = String(lr._id);
@@ -100,7 +100,7 @@ export async function POST(request: NextRequest, { params }: Ctx) {
       });
     }
 
-    const baseUrl = process.env.NEXTAUTH_URL?.trim().replace(/\/+$/, "") || request.nextUrl.origin;
+    const baseUrl = (process.env.DOCS_URL || process.env.NEXTAUTH_URL)?.trim().replace(/\/+$/, "") || request.nextUrl.origin;
     const url = new URL(publicLrPdfPath(lr.publicPdfToken, copyType), baseUrl);
     return NextResponse.json({ success: true, data: { url: url.toString() } });
   } catch (error) {

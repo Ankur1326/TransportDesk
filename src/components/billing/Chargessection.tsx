@@ -25,10 +25,15 @@ export function ChargesSection({ chargeDefinitions }: { chargeDefinitions: Charg
         <Button
           variant={printHidden ? "outline" : "ghost"}
           size="sm"
-          onClick={() => setValue("charges.printHidden", !printHidden)}
+          onClick={() =>
+            setValue("charges.printHidden", !printHidden, {
+              shouldDirty: true,
+              shouldValidate: false,
+            })
+          }
           type="button"
         >
-          {printHidden ? "Show Freight & ChargBookingses from pdf" : "Hide Freight & Charges from pdf"}
+          {printHidden ? "Show Freight & Charges from pdf" : "Hide Freight & Charges from pdf"}
         </Button>
       </div>
 
