@@ -393,7 +393,7 @@ export function LrCard({
         )}
 
         <ActionBtn icon={<Pencil />} label="Edit" href={`/admin/consignment/new?id=${item._id}`} disabled={cancelled} />
-        <ActionBtn icon={<Download />} label="Download and Print" tone="brand" onClick={() => actions.download(item)} />
+        <ActionBtn icon={<Download />} label="View and Print" tone="brand" onClick={() => actions.download(item)} />
 
         <span className="ml-auto hidden text-caption text-neutral-400 sm:inline">
           {createdBy ? `Created by ${createdBy}` : ""}

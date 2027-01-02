@@ -2,10 +2,8 @@
 
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import toast from "react-hot-toast";
-import { Download, FileText, Loader2, Truck, UserRound, UserRoundCheck, X } from "lucide-react";
+import { Download, FileText, Printer, Truck, UserRound, UserRoundCheck, X } from "lucide-react";
 import type { ConsignmentListItem } from "@/lib/api/consignments";
-import { downloadLrPdf } from "@/lib/api/lr-download";
 import type { LrCopyKey } from "@/lib/lr-copies";
 
 type Option = { key: LrCopyKey | "all"; label: string; icon: ReactNode };
@@ -19,7 +17,7 @@ const OPTIONS: Option[] = [
   { key: "all", label: "Download All", icon: <Download /> },
 ];
 
-/** Download an LR copy or copy an unlisted public URL for that copy. */
+/** View an LR copy or copy an unlisted public URL for that copy. */
 export function ShareDialog({
   row,
   onClose,
@@ -38,7 +36,6 @@ function ShareOptions({
   row: ConsignmentListItem;
   onClose: () => void;
 }) {
-  const [busyAction, setBusyAction] = useState<Option["key"] | null>(null);
   const [includeTerms, setIncludeTerms] = useState(true);
   const [selectedCopies, setSelectedCopies] = useState<Set<LrCopyKey>>(new Set(["lorry"]));
 
@@ -48,21 +45,14 @@ function ShareOptions({
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const downloadAndPrint = async () => {
-    if (busyAction) return;
-    setBusyAction("all");
-    try {
-      await downloadLrPdf(row._id, selectedKeys(), includeTerms);
-      window.open(
-        `/api/admin/consignments/${encodeURIComponent(row._id)}/pdf?copies=${encodeURIComponent(selectedKeys().join(","))}&terms=${includeTerms ? "1" : "0"}`,
-        "_blank",
-        "noopener"
-      );
-      onClose();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't download the PDF.");
-      setBusyAction(null);
-    }
+  // Opens the PDF in a new tab; the browser's viewer has its own print and download buttons
+  const viewPdf = () => {
+    window.open(
+      `/api/admin/consignments/${encodeURIComponent(row._id)}/pdf?copies=${encodeURIComponent(selectedKeys().join(","))}&terms=${includeTerms ? "1" : "0"}`,
+      "_blank",
+      "noopener"
+    );
+    onClose();
   };
 
   const selectedKeys = () => [...selectedCopies];
@@ -126,12 +116,12 @@ function ShareOptions({
 
         <button
           type="button"
-          disabled={busyAction !== null || selectedCopies.size === 0}
-          onClick={() => void downloadAndPrint()}
+          disabled={selectedCopies.size === 0}
+          onClick={() => viewPdf()}
           className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-700 px-4 py-3 font-semibold text-white disabled:opacity-50"
         >
-          {busyAction ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-          Download &amp; Print
+          <Printer className="h-4 w-4" />
+          View &amp; Print
         </button>
       </div>
     </div>
