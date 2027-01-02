@@ -1,4 +1,5 @@
-import { NextRequest } from "next/server";
+import { createHmac } from "node:crypto";
+import { NextRequest, NextResponse } from "next/server";
 import mongoose from "mongoose";
 
 import dbConnect from "@/lib/db";
@@ -43,6 +44,20 @@ export async function GET(request: NextRequest, { params }: Ctx) {
     .select("consignmentNumber updatedAt pdfCache")
     .lean();
   if (!lr) return pdfFail("Consignment not found", 404);
+
+  // Download and Print go to the docs service when it is configured
+  const { DOCS_URL, LINK_SECRET } = process.env;
+  if (DOCS_URL && LINK_SECRET) {
+    const path = `/b/${id}`;
+    const exp = Math.floor(Date.now() / 1000) + 300;
+    const url = new URL(path, DOCS_URL);
+    url.searchParams.set("exp", String(exp));
+    url.searchParams.set("sig", createHmac("sha256", LINK_SECRET).update(`${path}:${exp}`).digest("hex"));
+    url.searchParams.set("copy_type", copiesParam || "lorry,consignee");
+    url.searchParams.set("terms", includeTerms ? "1" : "0");
+    if (request.nextUrl.searchParams.get("download") === "1") url.searchParams.set("download", "1");
+    return NextResponse.redirect(url);
+  }
 
   const suffix =
     parsed.copies.length === 1
